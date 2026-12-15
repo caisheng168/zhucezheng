@@ -140,7 +140,16 @@ clean_box(img, ink, pad=3, feather=2, kill_dark=0)
 **PDF417**：`pdf417gen`，按原图模块数反推参数。原图 137 模块 × 13 行 → `columns=4, level=4`。
 渲染后做 `(v-128)*1.45+128` 增强对比，否则缩放宽高比不一致时会发灰。
 
-**二维码**：固定取 `ERROR_CORRECT_L`（模块最少、最好扫）。模块数不能整除目标尺寸时，先整数倍画再 LANCZOS 缩到目标，最后 `(v-128)*1.35+128` 补对比。
+**二维码**：注册证长 URL 取 `ERROR_CORRECT_M`（与参考票面一致；旧版 `L` 模块更粗、版本更低）。模块数不能整除目标尺寸时，先整数倍画再 LANCZOS 缩到目标，最后 `(v-128)*1.35+128` 补对比。
+
+### 4.6.1 位图字形（参考票面复刻）
+
+左上 `*TMZC...*` 小字和右上证号数字与普通系统字体有明显差别，改用从参考票面切出的位图字形：
+
+- `assets/cert/glyphs/`：`T M Z C D 0-9 *`；`metrics.json` 记录逐字符 advance、行高 24、缩放 0.5948、星号左右间距、`star_boost=1.35`、`target_width=496`。
+- `assets/cert/glyphs_no/`：证号 `0-9`；`metrics.json` 记录行高 25、`advances=18`。参考右上角缺数字 0 时，用同票面日期行宋体 0 补齐；9 可取模板证号字形。
+- `render_bitmap_code()` 优先按位图排版；遇到图集没有的字符（如 BHFS、XZHZ）自动回退到矢量字体。
+- 换参考票面时运行 `extract_code_glyphs.py` / `extract_certno_glyphs.py` 重新生成；提取脚本默认读取本地参考目录，需按实际路径传参。
 
 **尺寸铁律**：成品的墨迹外接框必须等于原图的墨迹外接框，一个像素都不能差。居中留白会让人一眼看出"变小了"。
 
@@ -178,8 +187,8 @@ curl -k -A "<移动端UA>" -e "https://wsgs.sbj.cnipa.gov.cn:9443/" "<前缀><tm
 
 | 字段 | 字体 | 模式 | stroke | blur | 备注 |
 |---|---|---|---|---|---|
-| 条码下小字 | 黑体 | fit_width | 1 | 0.2 | pad=6, kill_dark=214 |
-| 注册证号 | 宋体 | fit_width | 0 | 0.65 | — |
+| 条码下小字 | 位图字形（回退 Verdana） | bitmap | — | — | `glyphs/`，行宽 295px，pad=6 |
+| 注册证号 | 位图字形（回退宋体） | bitmap | — | — | `glyphs_no/`，advance=18 |
 | 商品行前缀 | 宋体 | — | 2 | 0.15 | 与标题同字重 |
 | 商品行正文 | 宋体 | natural | 0 | 0.15 | size 29, spacing −3.0 |
 | 注册人 / 地址 | 宋体 | natural | 0 | 1.15~1.2 | limit_w 防溢出 |

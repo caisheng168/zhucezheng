@@ -125,10 +125,15 @@ def ensure_edge(quiet=False):
 def fetch_old(regno):
     url = "https://wsgs.sbj.cnipa.gov.cn:9443/tmpu/puInfoView/puMobileRe.html?regNum=%s" % regno
     ensure_edge(QUIET)
-    out, err = _node(os.path.join(BASE, "tools", "cdp_probe.js"), url, 10000)
-    if not out:
+    out, err = "", ""
+    for _att in range(3):                      # WAF 偶发空白，重试最多 3 轮
+        out, err = _node(os.path.join(BASE, "tools", "cdp_probe.js"), url, 15000)
+        if out:
+            break
         if "ERR" in err or "fetch failed" in err or "ECONN" in err:
             raise RuntimeError("浏览器调试端口连不上（Edge 没起？）: %s" % err[:120])
+        time.sleep(1.5)
+    if not out:
         return []
     try:
         obj = json.loads(out)
@@ -409,6 +414,7 @@ def main():
         _say("      缺少 regDate/printDate，无法推算小字")
         return 3
 
+    barcode = rec.get("fileBarcode") or barcode
     sp, note = small_print_date(reg_d, print_d)
     ver = "01"
     m = re.search(r"ZCZC(\d{2})", barcode or "")
@@ -418,7 +424,10 @@ def main():
     m2 = re.search(r"B\d{4}([A-Z]{4})", barcode or "")
     if m2:
         biz = m2.group(1)
-    code_text = "*%s%sD0%dT%s*" % (biz, a.regno, int(ver), sp.strftime("%y%m%d"))
+    if rec.get("effectInfo"):
+        code_text = "*%s*" % rec["effectInfo"]      # 官方给的编码串，优先用它
+    else:
+        code_text = "*%s%sD0%dT%s*" % (biz, a.regno, int(ver), sp.strftime("%y%m%d"))
 
     holder = rec.get("applyCnName") or rec.get("appPerson") or ""
     addr = rec.get("applyCnAddr") or rec.get("appAddr") or ""

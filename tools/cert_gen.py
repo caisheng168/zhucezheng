@@ -15,6 +15,7 @@ cert_gen.py —— 证照模板改字引擎（配置驱动版，2024-11 定稿�
 """
 import argparse
 import json
+import math
 import os
 
 import numpy as np
@@ -172,13 +173,13 @@ def fit_size(text, font_path, target_h, ss=2, spacing=0.0):
     return best
 
 
-def solve_spacing(text, font_path, size, target_w, ss=4):
+def solve_spacing(text, font_path, size, target_w, ss=4, stroke=0):
     n = len(text)
     if n < 2:
         return 0.0
     sp = 0.0
-    for _ in range(3):
-        _, w4, _ = render_line(text, font_path, size, sp, ss=ss)
+    for _ in range(4):
+        _, w4, _ = render_line(text, font_path, size, sp, ss=ss, stroke=stroke)
         sp += (target_w - w4 / float(ss)) / (n - 1)
     return sp
 
@@ -264,10 +265,107 @@ def render_pdf417(data, width, height, columns=4, security_level=4):
     return Image.fromarray(arr.astype(np.uint8)), len(codes)
 
 
-def render_qr(data, size):
+def hollow_star_mask(w, h, ss=1):
+    """空心星号：Segoe UI Symbol 的 ✼（六瓣、中心镂空）。先生成大字再缩到目标尺寸。"""
+    fp = os.path.join(os.environ.get("WINDIR", r"C:\\Windows"), "Fonts", "seguisym.ttf")
+    f = ImageFont.truetype(fp, 64)
+    im = Image.new("L", (160, 160), 0)
+    ImageDraw.Draw(im).text((20, 20), "\u273c", font=f, fill=255)
+    crop = im.crop(im.getbbox())
+    crop = crop.resize((w, h), Image.LANCZOS)
+    a = np.array(crop).astype(np.float32)
+    a = np.clip((a - 20.0) * 1.8, 0, 255)
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def render_bitmap_code(text, glyph_dir):
+    """从参考票面提取的位图字形排版（TMZC + 0-9 + *）。
+
+    返回 L 掩码；若字符串里有图集没有的字符，返回 None 让调用方回退到矢量字体。
+    """
+    text = str(text)
+    meta_path = os.path.join(glyph_dir, "metrics.json")
+    if not os.path.exists(meta_path):
+        return None
+    with open(meta_path, encoding="utf-8") as fh:
+        meta = json.load(fh)
+    adv = meta["advances"]
+    star_on = text.startswith("*") and text.endswith("*") and len(text) >= 2
+    inner = text[1:-1] if star_on else text
+
+    def load(ch):
+        name = "star" if ch == "*" else ch
+        p = os.path.join(glyph_dir, name + ".png")
+        if not os.path.exists(p):
+            return None
+        return np.array(Image.open(p).convert("L")).astype(np.float32)
+
+    glyphs = []
+    for ch in inner:
+        g = load(ch)
+        if g is None or ch not in adv:
+            return None
+        glyphs.append(g)
+    star = load("star") if star_on else None
+    if star_on and star is None:
+        return None
+    if star_on:
+        boost = float(meta.get("star_boost", 1.0))
+        if boost != 1.0:
+            star = np.clip(star * boost, 0, 255)
+
+    line_h = int(meta.get("line_h", 24))
+    scale = float(meta.get("scale", 1280.0 / 2152.0))
+    gap_l = int(meta.get("star_gap_left", 3))
+    gap_r = int(meta.get("star_gap_right", 4))
+    sw = star.shape[1] if star_on else 0
+    x = sw + gap_l if star_on else 0.0
+    positions = []
+    for ch, g in zip(inner, glyphs):
+        positions.append(int(round(x)))
+        x += adv[ch]
+    if not inner:
+        return None
+    last_end = positions[-1] + glyphs[-1].shape[1]
+    right_x = last_end + gap_r if star_on else last_end
+    W = right_x + sw if star_on else last_end
+    target_w = meta.get("target_width")
+    if star_on and target_w:
+        # 参考票面同一长度编码行宽固定；把与目标宽度的差均摊到全部字符间隙。
+        per = (float(target_w) - float(W)) / (len(inner) + 1)
+        positions = [p + per * (i + 1) for i, p in enumerate(positions)]
+        right_x = right_x + per * (len(inner) + 1)
+        W = right_x + sw
+    can = np.zeros((line_h, max(1, int(round(W)))), np.float32)
+
+    def put(g, px):
+        px = max(0, int(px))
+        w = g.shape[1]
+        h = min(g.shape[0], line_h)
+        e = min(can.shape[1], px + w)
+        if e > px:
+            can[:h, px:e] = np.maximum(can[:h, px:e], g[:h, :e - px])
+
+    if star_on:
+        put(star, 0)
+    for g, px in zip(glyphs, positions):
+        put(g, px)
+    if star_on:
+        put(star, right_x)
+    out = Image.fromarray(np.clip(can, 0, 255).astype(np.uint8))
+    return out.resize((max(1, round(out.width * scale)), max(1, round(out.height * scale))),
+                      Image.LANCZOS)
+
+
+def render_qr(data, size, ecc=None):
     import qrcode
-    for lvl in (qrcode.constants.ERROR_CORRECT_L, qrcode.constants.ERROR_CORRECT_M,
-                qrcode.constants.ERROR_CORRECT_Q, qrcode.constants.ERROR_CORRECT_H):
+    if ecc == "M":
+        levels = (qrcode.constants.ERROR_CORRECT_M, qrcode.constants.ERROR_CORRECT_L,
+                  qrcode.constants.ERROR_CORRECT_Q, qrcode.constants.ERROR_CORRECT_H)
+    else:
+        levels = (qrcode.constants.ERROR_CORRECT_L, qrcode.constants.ERROR_CORRECT_M,
+                  qrcode.constants.ERROR_CORRECT_Q, qrcode.constants.ERROR_CORRECT_H)
+    for lvl in levels:
         qr = qrcode.QRCode(border=0, error_correction=lvl)
         qr.add_data(data)
         qr.make(fit=True)
@@ -323,7 +421,7 @@ def build(cfg, out_path=None, probe=False):
         elif typ == "qr":
             size = f.get("size", 171)
             img = clean_box(img, region, pad=f.get("pad", 1), feather=1)
-            qm, n, lvl = render_qr(val, size)
+            qm, n, lvl = render_qr(val, size, f.get("ecc"))
             img.paste(Image.merge("RGB", [qm] * 3), tuple(f.get("pos", (region[0], region[1]))))
             log.append("qr modules=%d ecl=%d size=%d" % (n, lvl, size))
 
@@ -391,15 +489,44 @@ def build(cfg, out_path=None, probe=False):
                     fsize = fit_size(str(val), font_path, ink[3] - ink[1], ss=2)
                 wmax = int(f.get("wrap_w", 1000))
                 gap = int(f.get("line_gap", 46))
+                wcolor = tuple(f["color"]) if f.get("color") else ink_color(arr0, ink)
                 lines = wrap_text(str(val), font_path, fsize, wmax, bool(f.get("prefer_break")))[:int(f.get("max_lines", 3))]
                 yy = ink[1]
                 for ln in lines:
                     img = draw_field(img, (ink[0], yy, ink[0] + wmax, yy + (ink[3] - ink[1])),
                                      ln, font_path, "natural",
-                                     color=color, size=fsize, stroke=f.get("stroke", 0),
-                                     blur=f.get("blur", 1.15), alpha=f.get("alpha", 1.0))
+                                     color=wcolor, size=fsize, stroke=f.get("stroke", 0),
+                                     blur=f.get("blur", 1.15), alpha=f.get("alpha", 1.0),
+                                     hscale=float(f.get("hscale", 1.0)),
+                                     spacing=f.get("spacing"))
                     yy += gap
                 log.append("text %-10s ink=%s size=%d lines=%d" % (key, ink, fsize, len(lines)))
+                continue
+            if f.get("bitmap_font"):
+                bm = render_bitmap_code(str(val), f["bitmap_font"])
+                if bm is not None:
+                    col = tuple(f["color"]) if f.get("color") else ink_color(arr0, ink)
+                    img = paste_mask(img, bm, (ink[0], ink[1]), col, f.get("alpha", 1.0))
+                    log.append("text %-10s ink=%s bitmap" % (key, ink))
+                    continue
+            if f.get("hollow_stars") and str(val).startswith("*") and str(val).endswith("*"):
+                inner_txt = str(val)[1:-1]
+                col = ink_color(arr0, ink)
+                st_w = int(f.get("star_w", 6)); st_h = int(f.get("star_h", 8)); gap = int(f.get("star_gap", 3))
+                th = ink[3] - ink[1]; tw = ink[2] - ink[0]
+                fsize2 = f.get("size") or fit_size(inner_txt, font_path, max(8, th - 1), ss=2)
+                inner_w = max(10, tw - 2 * st_w - 2 * gap)
+                sp2 = f.get("spacing")
+                if sp2 is None:
+                    sp2 = solve_spacing(inner_txt, font_path, fsize2, inner_w, ss=4,
+                                         stroke=f.get("stroke", 0))
+                img = draw_field(img, (ink[0] + st_w + gap, ink[1], ink[0] + st_w + gap + inner_w, ink[3]),
+                                 inner_txt, font_path, "natural", color=col, size=fsize2, spacing=sp2,
+                                 stroke=f.get("stroke", 0), blur=f.get("blur", 0.2), alpha=f.get("alpha", 1.0))
+                sm = hollow_star_mask(st_w, st_h)
+                img = paste_mask(img, sm, (ink[0], ink[1]), col, f.get("alpha", 1.0))
+                img = paste_mask(img, sm, (ink[2] - st_w, ink[1]), col, f.get("alpha", 1.0))
+                log.append("text %-10s ink=%s stars=6x8" % (key, ink))
                 continue
             img = draw_field(img, ink, str(val), font_path, f.get("mode", "natural"),
                              color=tuple(f["color"]) if f.get("color") else ink_color(arr0, ink),

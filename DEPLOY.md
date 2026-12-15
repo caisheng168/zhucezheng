@@ -37,6 +37,8 @@ copy assets\fonts\AdobeSongStd-Light.otf C:\Windows\Fonts\
 
 不装会退回系统宋体（`simsun.ttc`），字形偏宽、笔画偏粗，一眼能看出和票面不是一种字。
 
+左上 TMZC 小字和右上证号数字用的是仓库里 `assets/cert/glyphs/`、`assets/cert/glyphs_no/` 的位图字形，不依赖系统字体；部署时整目录保留即可。
+
 其余字体 Windows 自带，无需处理：
 
 ```

@@ -6,7 +6,7 @@
 |---|---|
 | ![注册证](docs/preview-registration.jpg) | ![续展证明](docs/preview-renewal.jpg) |
 
-两套版式共用一套渲染引擎和字体，输出的 PDF417、二维码可被扫码枪/手机正常识别。
+两套版式共用一套渲染引擎；左上小字编码与右上证号数字使用从参考票面提取的位图字形，其余字段使用标定字体；输出的 PDF417、二维码可被扫码枪/手机正常识别。
 
 ---
 
@@ -43,6 +43,8 @@ python tools\cert_from_regno.py 15615867 --renewal
 ```
 
 > 需要 **Node.js 22+**（脚本用内置 `fetch`/`WebSocket`，无 npm 依赖）和 **Edge**（Windows 自带）。抓取走无头 Edge + CDP，因为数据源有瑞数 WAF，纯 HTTP 请求会被挡。
+>
+> 位图字形已随仓库放在 `assets/cert/glyphs/`（左上 TMZC 小字）和 `assets/cert/glyphs_no/`（右上证号数字），正常出图不需要重新提取。需要换参考票面时再运行 `tools/extract_code_glyphs.py` / `tools/extract_certno_glyphs.py`。
 
 ## 命令
 
@@ -80,6 +82,7 @@ python tools\cert_from_regno.py 63724439 --logo-scale 1.5
    │
    └─ 渲染引擎（配置驱动）
           擦除原字段 → 按标定的字号/字距/压缩比重绘 → 重画 PDF417/二维码 → 输出 JPG
+          其中左上小字编码、右上证号数字优先用参考票面提取的位图字形排版
 ```
 
 编码规则：
@@ -97,6 +100,8 @@ tools/
   cert_from_regno.py    ★ 主入口：查号 → 取要素 → 出图
   cdp_probe.js          旧库抓取（CDP 驱动 Edge，过瑞数 WAF）
   cdp_pub.js            新门户枚举（同上）
+  extract_code_glyphs.py   从参考票面提取左上 TMZC 小字 + 星号位图字形
+  extract_certno_glyphs.py 从参考票面提取右上证号数字位图字形
   qq_server.py          [可选] NapCat OneBot11 接入
   autostart.ps1         [可选] 开机自启 Edge + 服务
   backup_pack.py        打包脚本
@@ -111,6 +116,8 @@ assets/
   cert/template.jpg     注册证空白模板 1280×1831
   cert/ext/template.jpg 续展证明空白模板 1586×2245
   cert/ext/samples/     三张真实续展样本（核对用）
+  cert/glyphs/          左上 TMZC 小字 + 星号位图字形（metrics/来源记录）
+  cert/glyphs_no/       右上证号数字 0-9 位图字形（metrics/来源记录）
   fonts/                AdobeSongStd-Light.otf（数字字形用）
 
 aurabot/
