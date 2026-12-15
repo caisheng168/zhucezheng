@@ -129,7 +129,9 @@
    "max_lines": 3,
    "stroke": 0,
    "blur": 0.15,
-   "pad": 2
+   "pad": 2,
+   "prefix_spacing": -1.0,
+   "prefix_space_px": 7.5
   },
   {
    "key": "holder",

@@ -133,10 +133,11 @@ def clean_box(img, box, pad=3, feather=2, kill_dark=0):
 
 
 # ---------------- 文字渲染（逐字排版 + 墨迹校准） ----------------
-def render_line(text, font_path, size, spacing=0.0, ss=4, stroke=0, blur=0.0, digit_boost=1.0):
+def render_line(text, font_path, size, spacing=0.0, ss=4, stroke=0, blur=0.0, digit_boost=1.0, space_px=None):
     f = ImageFont.truetype(font_path, max(1, size * ss))
     # 原票面上数字比汉字压得轻（实测汉字 0.745、数字 0.92），用 digit_boost 还原
-    adv = [f.getlength(ch) * (digit_boost if ch.isdigit() else 1.0) for ch in text]
+    adv = [((space_px * ss) if (space_px is not None and ch == " ")
+            else f.getlength(ch) * (digit_boost if ch.isdigit() else 1.0)) for ch in text]
     bbox = f.getbbox(text)
     pad = 12 + stroke * 2
     total = sum(adv) + spacing * ss * max(0, len(text) - 1)
@@ -574,9 +575,17 @@ def build(cfg, out_path=None, probe=False):
                                  blur=f.get("blur", 0.15), alpha=f.get("alpha", 1.0),
                                  hscale=float(f.get("hscale", 1.0)))
                 if i == 0 and prefix and ln.startswith(prefix):
-                    mp, _, _ = render_line(prefix, FONTS[f.get("font", "songti")], gsize, gsp,
+                    psp = float(f.get("prefix_spacing", gsp))
+                    # 先擦掉底层按正文间距画出的前缀，否则旧字形会从新字距的空隙里透出来
+                    bp, _, _ = render_line(prefix, FONTS[f.get("font", "songti")], gsize, gsp,
+                                           ss=4, stroke=0, blur=0.0)
+                    base_w = int(round(bp.width / 4.0))
+                    img = clean_box(img, (line_ink[0], y, line_ink[0] + base_w + 1, y + th),
+                                    pad=1, feather=1)
+                    mp, _, _ = render_line(prefix, FONTS[f.get("font", "songti")], gsize, psp,
                                            ss=4, stroke=f.get("prefix_stroke", 2),
-                                           blur=f.get("blur", 0.15))
+                                           blur=f.get("blur", 0.15),
+                                           space_px=f.get("prefix_space_px"))
                     mp = mp.resize((max(1, round(mp.width / 4 * float(f.get("hscale", 1.0)))),
                                     max(1, round(mp.height / 4))), Image.LANCZOS)
                     img = paste_mask(img, mp, (line_ink[0], y), color, 1.0)
