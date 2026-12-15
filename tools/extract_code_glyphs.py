@@ -87,6 +87,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     occ = {}
     prov = {}
+    pairs = {}
     for name, fn, text, clean in REFS:
         path = os.path.join(ref_dir, fn)
         if not os.path.exists(path):
@@ -118,6 +119,14 @@ def main():
             occ.setdefault(ch, []).append({
                 "ref": name, "alpha": alpha, "adv": adv,
             })
+        # 记录相邻字符的起点差（字符对字距），还原票面 TMZC/D01T 等组合的紧排
+        for i in range(1, len(chars) - 1):
+            if chars[i] == "*" or chars[i + 1] == "*":
+                continue
+            key = chars[i:i + 2]
+            pairs.setdefault(key, []).append(
+                (name, runs[i + 1][0] - runs[i][0])
+            )
 
     advances = {}
     for ch, lst in occ.items():
@@ -160,12 +169,20 @@ def main():
         Image.fromarray(np.clip(star_canvas * 255.0, 0, 255).astype(np.uint8)).save(
             os.path.join(OUT, "star.png"))
 
+    pair_advances = {}
+    for key, vals in pairs.items():
+        clean_vals = [v for name, v in vals if name != "46452244"]
+        use = clean_vals or [v for _, v in vals]
+        pair_advances[key] = float(np.mean(use))
+
     meta = {
         "line_h": LINE_H,
         "scale": SCALE,
         "star_gap_left": STAR_GAP_LEFT,
         "star_gap_right": STAR_GAP_RIGHT,
         "advances": advances,
+        "pair_advances": pair_advances,
+        "digit_gap": 4.0,
         "star_boost": 1.35,
         "target_width": 496.0,
     }

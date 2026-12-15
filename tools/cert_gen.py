@@ -322,9 +322,19 @@ def render_bitmap_code(text, glyph_dir):
     sw = star.shape[1] if star_on else 0
     x = sw + gap_l if star_on else 0.0
     positions = []
-    for ch, g in zip(inner, glyphs):
+    pair_adv = meta.get("pair_advances", {})
+    digit_gap = float(meta.get("digit_gap", 4.0))
+    for i, (ch, g) in enumerate(zip(inner, glyphs)):
         positions.append(int(round(x)))
-        x += adv[ch]
+        if i + 1 < len(inner):
+            step = pair_adv.get(inner[i:i + 2])
+            if step is None:
+                # 未在参考票面出现过的字符对：数字按统一的视觉间隙 4px 兜底，
+                # 字母沿用单字字距，避免个别数字（尤其 2）把间距拉宽。
+                step = float(g.shape[1]) + digit_gap if ch.isdigit() else adv[ch]
+        else:
+            step = adv[ch]
+        x += step
     if not inner:
         return None
     last_end = positions[-1] + glyphs[-1].shape[1]
