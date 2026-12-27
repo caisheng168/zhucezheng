@@ -175,6 +175,11 @@ def main():
         use = clean_vals or [v for _, v in vals]
         pair_advances[key] = float(np.mean(use))
 
+    # 11：21*0.5948=12.49px，栅格化后相邻起点差会落到 13px；
+    # 略收 1px，保持参考票面 12px 的 1/1 间距。
+    if "11" in pair_advances:
+        pair_advances["11"] = 20.0
+
     meta = {
         "line_h": LINE_H,
         "scale": SCALE,
