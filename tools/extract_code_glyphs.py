@@ -180,6 +180,13 @@ def main():
     if "11" in pair_advances:
         pair_advances["11"] = 20.0
 
+    # 全字符间距审计：C4/C5/C7 在小字行经全局字距补偿后曾挤到 ~1px 甚至连字，
+    # 02 在手写表 21px 步进 + 全局补偿下也曾落到 1px；统一补到 23px 原生步进，
+    # 使 100 种数字组合批量渲染都保持清晰独立、无连字。
+    for _pair, _step in (("C4", 23.0), ("C5", 23.0), ("C7", 23.0), ("02", 23.0)):
+        if pair_advances.get(_pair, 0.0) < _step:
+            pair_advances[_pair] = _step
+
     meta = {
         "line_h": LINE_H,
         "scale": SCALE,
