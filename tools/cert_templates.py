@@ -1,5 +1,14 @@
 # -*- coding: utf-8 -*-
-"""证书模板库：按文件下证时间（printDate）自动匹配对应模板。"""
+"""证书模板库：按文件下证时间（printDate）自动匹配签发人模板与版式版本。
+
+匹配维度：
+- ``signers``：签发表/签发人模板（姓名、印章、签名周期）；
+- ``versions``：注册证版式沿革（决定条码、版面、字段名等格式）。
+
+真正出图时使用 :func:`resolve_format`：先按 printDate 分别匹配签发人与版式，
+再按“版式公共配置 → 签发人×版式专用配置 → 签发人默认配置”的优先级选出配置文件。
+这样旧签发周期内的 V3 日期不会误套 V2 旧版式，也不会因只登记了签发人而不校验版本。
+"""
 import datetime as dt
 import json
 import os
@@ -74,6 +83,19 @@ def load_index(path=None):
         if end is not None and start > end:
             raise TemplateError("模板 %s 的有效期起止颠倒：%s ~ %s" % (eid, start, end))
         seen.add(eid)
+        # 可选：同一签发人跨多个版式时，按版式 id 指定专用配置。
+        # 例：许瑞表任职期跨 V2（2001-2014-04）与 V3（2014-05 起），
+        # 只有 V2 有 ``xu_ruibiao_2011`` 配置，V3 必须给出独立配置或报错。
+        raw_vc = item.get("version_configs") or {}
+        if not isinstance(raw_vc, dict):
+            raise TemplateError("模板 %s 的 version_configs 必须是对象" % eid)
+        version_configs = {}
+        for vid, cfg in raw_vc.items():
+            vid = str(vid).strip()
+            if not vid:
+                raise TemplateError("模板 %s 的 version_configs 含空版本 id" % eid)
+            cfg = str(cfg).strip() if cfg is not None else ""
+            version_configs[vid] = cfg or None
         entries.append({
             "id": eid,
             "name": name,
@@ -81,6 +103,7 @@ def load_index(path=None):
             "effective_from": start,
             "effective_to": end,
             "config": config or None,
+            "version_configs": version_configs,
             "date_note": str(item.get("date_note") or "").strip(),
         })
     return entries
@@ -216,6 +239,56 @@ def resolve_version(issue_date, doc_type="registration", index_path=None):
             % (d.isoformat(), label, ids)
         )
     return matches[0]
+
+
+def resolve_format(doc_type, issue_date, index_path=None):
+    """按证书时间同时匹配“签发人”和“版式版本”，解析最终版式配置。
+
+    这里的时间统一取文件下证时间 ``printDate``（与 ``cert_from_regno.py`` 一致），
+    返回值：
+
+    - ``signer``：签发人模板原始条目（用于日志/元数据）；
+    - ``version``：注册证版式版本条目；续展没有版本维度时为 ``None``；
+    - ``config``：最终采用的配置路径，可能为 ``None``（表示该日期组合待补）；
+    - ``config_source``：配置来源，便于排查，取 ``version`` / ``signer_version`` /
+      ``signer`` / ``missing`` 之一。
+
+    配置优先级（从高到低）：
+    1. ``versions[].config``：版式自身跨签发人的公共配置；
+    2. ``signers[].version_configs[版本 id]``：签发人×版式专用配置；
+    3. ``signers[].config``：签发人默认配置（向后兼容申长雨多版式复用一套模板）。
+
+    注册证如果匹配到版本但该组合没有配置，不要回退去套旧版式，直接返回
+    ``config=None`` 并由调用方报错；否则 2014-05 之后的 V3 日期会被误用 V2 版式。
+    """
+    signer = resolve_template(doc_type, issue_date, index_path)
+    version = None
+    if doc_type == "registration":
+        version = resolve_version(issue_date, doc_type, index_path)
+
+    config = None
+    source = "missing"
+    # 1) 版式公共配置
+    if version and version.get("config"):
+        config = version["config"]
+        source = "version"
+    # 2) 签发人×版式专用配置（V2 许瑞表专用配置走这里）
+    if not config and version:
+        cfg = (signer.get("version_configs") or {}).get(version["id"])
+        if cfg:
+            config = cfg
+            source = "signer_version"
+    # 3) 签发人默认配置（兼容现有申长雨注册证等）
+    if not config and signer.get("config"):
+        config = signer["config"]
+        source = "signer"
+
+    return {
+        "signer": signer,
+        "version": version,
+        "config": config,
+        "config_source": source,
+    }
 
 
 def load_config(entry, base=None):

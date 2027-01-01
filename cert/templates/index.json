@@ -29,7 +29,10 @@
       "effective_from": "2011-05-01",
       "effective_to": "2016-04-30",
       "config": null,
-      "date_note": "带签名证书注册日期约 2011-05 至 2016-04；2011-05-29 已签发大量证书"
+      "version_configs": {
+        "V2": "cert/xu_ruibiao_2011.json"
+      },
+      "date_note": "带签名证书注册日期约 2011-05 至 2016-04；2011-05-29 已签发大量证书。许瑞表前后跨 V2/V3，只有 V2（2001-01-01~2014-04-30）有 xu_ruibiao_2011 配置；V3 日期必须另补配置，不能回退套用 V2 旧版。"
     },
     {
       "id": "liu_junchen_registration_2016",

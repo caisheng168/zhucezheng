@@ -33,7 +33,7 @@ import urllib.request
 _TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
-from cert_templates import TemplateError, load_config, resolve_template, resolve_version
+from cert_templates import TemplateError, load_config, resolve_format, resolve_template
 
 QUIET = False
 
@@ -399,10 +399,24 @@ def main():
         str(rec.get("certValidInfo", ""))[-10:])
     if not print_d:
         raise RuntimeError("缺少下证时间 printDate，无法匹配模板")
-    tpl = resolve_template("registration", print_d)
-    ver_tpl = resolve_version(print_d, "registration")
+    # 先按 printDate 同时匹配签发人与版式版本，再解析该组合的最终配置：
+    # 旧 V2 样式绝不能因为签发人相同而被套到 V3 日期上。
+    resolved = resolve_format("registration", print_d)
+    tpl = resolved["signer"]
+    ver_tpl = resolved["version"]
     _say("[模板] %s（下证 %s）" % (tpl["name"], print_d.isoformat()))
-    _say("[版本] %s %s" % (ver_tpl["id"], ver_tpl["name"]))
+    if ver_tpl:
+        _say("[版本] %s %s" % (ver_tpl["id"], ver_tpl["name"]))
+    if not resolved.get("config"):
+        raise TemplateError(
+            "下证日期 %s 匹配到签发人 %s、版式 %s，但该组合的版式配置尚未添加；"
+            "请补充对应版本的版式配置或专用生成管线，不能回退套用其他版本。"
+            % (print_d.isoformat(), tpl["name"], ver_tpl["id"] if ver_tpl else "-")
+        )
+    _say("[版式] %s ← %s（来源 %s）" % (
+        ver_tpl["id"] if ver_tpl else tpl["id"],
+        resolved["config"], resolved["config_source"],
+    ))
     if not reg_d:
         _say("      缺少 regDate，无法推算小字")
         return 3
@@ -442,7 +456,9 @@ def main():
         "_meta": {"tmName": tm, "intlCls": cls, "printDate": print_d.isoformat(),
                   "smallPrintDate": sp.isoformat(), "barcode": barcode, "masked": masked,
                   "template_id": tpl["id"], "template_name": tpl["name"],
-                  "version_id": ver_tpl["id"], "version_name": ver_tpl["name"]},
+                  "version_id": ver_tpl["id"], "version_name": ver_tpl["name"],
+                  "format_config": resolved["config"],
+                  "format_config_source": resolved["config_source"]},
     }
 
     _say("[2/4] %s | 第 %s 类 | %s | 注册 %s | 小字 %s" %
@@ -457,7 +473,18 @@ def main():
     if masked:
         _say("      !! 申请人/地址在公开数据里带星号（个人或部分企业被脱敏），需手工补全")
 
-    cfg = load_config(tpl)
+    cfg_entry = dict(tpl)
+    cfg_entry["config"] = resolved["config"]
+    cfg = load_config(cfg_entry)
+    # 区域专用预览配置（例如许瑞表2011目前只配置了顶部区域一/二）不能假装完整出图，
+    # 否则会留下底版旧持有人/旧商品等字段，生成错误证书。
+    if cfg.get("generation_scope", "full") != "full":
+        raise TemplateError(
+            "版式 %s（%s）按日期匹配到 %s，但配置标记为 generation_scope=%s，"
+            "仅覆盖部分区域；请先补齐其他区域配置，或使用对应专用管线。"
+            % (ver_tpl["id"] if ver_tpl else tpl["id"], tpl["name"],
+               resolved["config"], cfg.get("generation_scope"))
+        )
     cfg["data"] = data
     cfg["output"] = a.out
     if a.logo_scale:

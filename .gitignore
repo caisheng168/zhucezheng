@@ -18,6 +18,11 @@ assets/cert/out_*.jpg
 assets/cert/out_*.png
 assets/cert/_*.png
 assets/cert/_*.jpg
+assets/cert/xu_ruibiao_2011/_*.png
+assets/cert/xu_ruibiao_2011/proposal_*.png
+assets/cert/xu_ruibiao_2011/font_*.png
+assets/cert/xu_ruibiao_2011/ocr_*.png
+assets/cert/xu_ruibiao_2011/refs_hi/
 assets/cert/proof_*.jpg
 assets/cert/ext/_*.png
 assets/cert/ext/_*.jpg

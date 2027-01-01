@@ -1,5 +1,6 @@
 {
-  "_comment": "许瑞表2011版（V2）底版；当前配置区域一（左上条码+小字）与区域二（右上注册号）",
+  "_comment": "许瑞表2011版（V2，2001-01-01~2014-04-30）底版配置：仅覆盖区域一（左上条码+小字）与区域二（右上注册号）。区域三至七（LOGO、核定商品、注册人、地址、有效期）由 tools/replace_xu2011_*.py 专用管线处理；本配置 generation_scope=partial，不能被当成完整证书模板直接出图。按 printDate 的匹配由 cert/templates/index.json 的 许瑞表×V2 条目完成。",
+  "generation_scope": "partial",
   "template": "assets/cert/xu_ruibiao_2011/template.png",
   "output": "assets/cert/out_xu2011_area1.png",
   "quality": 95,
@@ -20,31 +21,51 @@
       "paper_source": [182, 230, 1034, 351],
       "texture_blur": 3.0,
       "ss": 4,
-      "blur": 0.35
+      "blur": 0.35,
+      "print_texture": {
+        "enabled": true,
+        "blur": 0.45,
+        "gamma": 0.86,
+        "opacity": 0.96,
+        "halo": 0.05,
+        "edge": 0.10,
+        "grain": 0.20,
+        "noise": 0.06,
+        "lowfreq": 0.075,
+        "seed": 20270102
+      }
     },
     {
       "key": "reg_no",
       "type": "glyph_line",
       "format": "*ZC{value:<9}ZC*",
       "glyph_dir": "assets/cert/xu_ruibiao_2011/glyphs_code",
+      "paper_mode": "ink",
+      "ink_thr": 190,
+      "ink_dilate": 1,
+      "ink_valid_thr": 205,
+      "ink_texture_source": [840, 474, 1189, 521],
+      "ink_texture_blur": 12.0,
       "region": [456, 474, 805, 521],
       "pos": [470, 478],
       "pad": 3,
-      "row_thr": 170,
-      "paper_source": [456, 524, 805, 571],
-      "texture_blur": 3.0
+      "row_thr": 170
     },
     {
       "key": "cert_no",
       "type": "glyph_line",
       "format": "{value}",
       "glyph_dir": "assets/cert/xu_ruibiao_2011/glyphs_top",
+      "paper_mode": "ink",
+      "ink_thr": 190,
+      "ink_dilate": 1,
+      "ink_valid_thr": 205,
+      "ink_texture_source": [1880, 378, 2190, 445],
+      "ink_texture_blur": 12.0,
       "region": [2385, 378, 2695, 445],
       "pos": [2400, 385],
       "pad": 0,
-      "row_thr": 180,
-      "paper_source": [2385, 455, 2695, 521],
-      "texture_blur": 3.0
+      "row_thr": 180
     }
   ]
 }

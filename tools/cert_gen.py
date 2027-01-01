@@ -73,7 +73,7 @@ def _clean_row(arr, y, x1, x2, step, row_thr=222.0):
     return None
 
 
-def clean_box(img, box, pad=3, feather=2, kill_dark=0, row_thr=222.0):
+def clean_box(img, box, pad=3, feather=2, kill_dark=0, row_thr=222.0, noise_sigma=2.2):
     """纸张底擦除：上下干净行中位色做垂直渐变 + 纸纹噪点 + 羽化 + 可选清暗点"""
     arr = np.array(img).astype(np.float32)
     H, W = arr.shape[:2]
@@ -99,8 +99,9 @@ def clean_box(img, box, pad=3, feather=2, kill_dark=0, row_thr=222.0):
     h, w = y2 - y1, x2 - x1
     t = np.linspace(0, 1, h)[:, None, None]
     fill = top[None, None, :] * (1 - t) + bot[None, None, :] * t
-    rng = np.random.default_rng(abs(hash((x1, y1, x2, y2))) % (2 ** 32))
-    fill = fill + rng.normal(0, 2.2, (h, w, 3))
+    if noise_sigma > 0:
+        rng = np.random.default_rng(abs(hash((x1, y1, x2, y2))) % (2 ** 32))
+        fill = fill + rng.normal(0, float(noise_sigma), (h, w, 3))
 
     orig = arr[y1:y2, x1:x2]
     if feather > 0:
@@ -132,18 +133,102 @@ def clean_box(img, box, pad=3, feather=2, kill_dark=0, row_thr=222.0):
     return Image.fromarray(arr.astype(np.uint8))
 
 
-def add_paper_texture(img, region, source_box, blur_radius=3.0):
-    """把邻近干净纸张的高频纹理叠到已擦除区域（仅用于有底纹的旧版证书）。"""
+def add_paper_texture(img, region, source_box, blur_radius=3.0, feather=4.0):
+    """把邻近干净纸张的高频纹理叠到已擦除区域（仅用于有底纹的旧版证书）。
+
+    只在区域内部叠加真实纸纹，边缘做渐变羽化，避免修补块出现矩形噪声影子。
+    """
     arr = np.array(img).astype(np.float32)
     x1, y1, x2, y2 = region
     sx1, sy1, sx2, sy2 = source_box
+    w, h = x2 - x1, y2 - y1
     src_img = img.crop((sx1, sy1, sx2, sy2)).convert("RGB")
-    if src_img.size != (x2 - x1, y2 - y1):
-        src_img = src_img.resize((x2 - x1, y2 - y1), Image.LANCZOS)
+    if src_img.size != (w, h):
+        src_img = src_img.resize((w, h), Image.LANCZOS)
     src = np.array(src_img).astype(np.float32)
     low = np.array(src_img.filter(ImageFilter.GaussianBlur(float(blur_radius)))).astype(np.float32)
     tex = src - low
-    arr[y1:y2, x1:x2] = np.clip(arr[y1:y2, x1:x2] + tex, 0, 255)
+    yy, xx = np.ogrid[:h, :w]
+    f = max(0, min(int(round(feather)), h // 2, w // 2))
+    if f > 0:
+        d = np.minimum.reduce([
+            np.broadcast_to(yy + 1, (h, w)),
+            np.broadcast_to(h - yy, (h, w)),
+            np.broadcast_to(xx + 1, (h, w)),
+            np.broadcast_to(w - xx, (h, w)),
+        ]).astype(np.float32)
+        a = np.clip(d / float(f), 0.0, 1.0)[..., None]
+    else:
+        a = 1.0
+    arr[y1:y2, x1:x2] = np.clip(arr[y1:y2, x1:x2] + tex * a, 0, 255)
+    return Image.fromarray(arr.astype(np.uint8))
+
+
+def _blur_l(arr2d, radius):
+    im = Image.fromarray(np.clip(arr2d, 0, 255).astype(np.uint8), "L")
+    return np.array(im.filter(ImageFilter.GaussianBlur(float(radius)))).astype(np.float32)
+
+
+def inpaint_ink_region(img, region, ink_thr=190.0, dilate=3, ink_valid_thr=205.0,
+                       texture_source=None, texture_blur=3.0):
+    """只擦除区域内的旧墨迹，保留周围原始纸纹；用归一化高斯扩散补纸。
+
+    避免整块矩形重铺纸面造成的补丁/噪点影子。用于替换数字这类
+    背景不需要整体清理的字段。可叠加同高度干净纸纹的高频细节。
+    """
+    arr = np.array(img).astype(np.float32)
+    H, W = arr.shape[:2]
+    x1, y1, x2, y2 = region
+    x1, y1, x2, y2 = max(0, x1), max(0, y1), min(W, x2), min(H, y2)
+    margin = 12
+    ex1, ey1 = max(0, x1 - margin), max(0, y1 - margin)
+    ex2, ey2 = min(W, x2 + margin), min(H, y2 + margin)
+    crop = arr[ey1:ey2, ex1:ex2].copy()
+    gray = crop[..., 0] * 0.299 + crop[..., 1] * 0.587 + crop[..., 2] * 0.114
+    inside = np.zeros(gray.shape, bool)
+    inside[y1 - ey1:y2 - ey1, x1 - ex1:x2 - ex1] = True
+    mask = (gray < float(ink_thr)) & inside
+    if dilate > 0:
+        m = Image.fromarray((mask * 255).astype(np.uint8)).filter(
+            ImageFilter.MaxFilter(2 * int(dilate) + 1)
+        )
+        mask = (np.array(m) > 0) & inside
+    if not mask.any():
+        return img
+    # 只把干净纸面作为扩散源，排除区域内外的旧墨和条码/边框等深色像素。
+    valid = (~mask) & (gray > float(ink_valid_thr))
+    valid_f = valid.astype(np.float32)
+    filled = np.zeros(gray.shape, bool)
+    est = crop.copy()
+    for radius in (4.0, 8.0, 16.0, 32.0):
+        den = _blur_l(valid_f * 255.0, radius) / 255.0
+        good = (~filled) & (den > 0.04) & mask
+        if not good.any():
+            continue
+        for c in range(3):
+            num = _blur_l(crop[..., c] * valid_f, radius)
+            est[..., c][good] = num[good] / np.maximum(den[good], 1e-4)
+        filled |= good
+    if not filled[mask].all():
+        fallback = crop[valid]
+        med = np.median(fallback, axis=0) if len(fallback) else np.array([230.0, 228.0, 200.0])
+        for c in range(3):
+            est[..., c][mask & ~filled] = med[c]
+    if texture_source:
+        sx1, sy1, sx2, sy2 = texture_source
+        src_img = img.crop((sx1, sy1, sx2, sy2)).convert("RGB")
+        if src_img.size != (x2 - x1, y2 - y1):
+            src_img = src_img.resize((x2 - x1, y2 - y1), Image.LANCZOS)
+        src = np.array(src_img).astype(np.float32)
+        low = np.array(
+            src_img.filter(ImageFilter.GaussianBlur(float(texture_blur)))
+        ).astype(np.float32)
+        tex = src - low
+        ey_slice = slice(y1 - ey1, y2 - ey1)
+        ex_slice = slice(x1 - ex1, x2 - ex1)
+        est[ey_slice, ex_slice] += tex
+    crop = np.where(mask[..., None], est, crop)
+    arr[ey1:ey2, ex1:ex2] = np.clip(crop, 0, 255)
     return Image.fromarray(arr.astype(np.uint8))
 
 
@@ -314,6 +399,56 @@ def render_code39_mask(text, width, height, ss=4):
             d.rectangle([a, 0, b, H - 1], fill=255)
         x = x2
     return hi.resize((int(width), int(height)), Image.LANCZOS), total
+
+
+def _pt_smooth_noise(shape, sigma, seed):
+    """用于打印质感的固定种子中/低频噪声，范围约 [-1, 1]。"""
+    rng = np.random.default_rng(int(seed))
+    r = rng.normal(0.0, 1.0, shape).astype(np.float32)
+    im = Image.fromarray(np.clip(r * 40.0 + 128.0, 0, 255).astype(np.uint8), "L")
+    im = im.filter(ImageFilter.GaussianBlur(float(sigma)))
+    return (np.asarray(im).astype(np.float32) - 128.0) / 40.0
+
+
+def paste_textured_mask(img, mask, x, y, color=None, seed=20270102, blur=0.45,
+                        gamma=0.86, opacity=0.96, halo=0.05, edge=0.10,
+                        grain_strength=0.20, noise_strength=0.06,
+                        lowfreq_strength=0.075):
+    """把条码/线条遮罩按印刷墨层压到纸面：纸纹调制、细颗粒、墨色不匀、
+    轻微吸收边，同时保持条码模块的边界和可解码性。"""
+    w, h = mask.size
+    bg = np.asarray(img.crop((x, y, x + w, y + h)).convert("RGB")).astype(np.float32)
+    a0 = np.asarray(mask.filter(ImageFilter.GaussianBlur(float(blur)))).astype(np.float32) / 255.0
+    a0 = np.power(a0, float(gamma))
+
+    lum = bg.mean(axis=2)
+    lum_s = np.asarray(
+        Image.fromarray(np.clip(lum, 0, 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(2.0))
+    ).astype(np.float32)
+    paper_hp = np.clip((lum - lum_s) / 18.0, -1.0, 1.0)
+
+    grain = _pt_smooth_noise((h, w), 0.55, int(seed) + 11)
+    fine = _pt_smooth_noise((h, w), 0.25, int(seed) + 12)
+    lowfreq = _pt_smooth_noise((h, w), 9.0, int(seed) + 13)
+
+    density = float(opacity) * (
+        1.0 + float(grain_strength) * paper_hp
+        + float(noise_strength) * grain * 0.5
+        + float(lowfreq_strength) * lowfreq
+    )
+    edge_a = 4.0 * a0 * (1.0 - a0)
+    a_eff = a0 * (0.96 + 0.04 * fine) + float(edge) * edge_a * _pt_smooth_noise((h, w), 0.45, int(seed) + 14)
+    a_eff = np.clip(a_eff * density, 0.0, 1.0)
+
+    halo_a = np.asarray(mask.filter(ImageFilter.GaussianBlur(2.2))).astype(np.float32) / 255.0
+    halo_a = np.clip(halo_a - a0, 0.0, 1.0) * float(halo)
+    a_tot = np.clip(a_eff + halo_a, 0.0, 1.0)
+
+    base_col = np.array(color if color is not None else (48, 48, 46), dtype=np.float32)
+    ink = base_col[None, None, :] + (2.8 * lowfreq)[..., None] + (1.2 * grain)[..., None]
+    ink = np.clip(ink, 0.0, 255.0)
+    out = bg * (1.0 - a_tot[..., None]) + ink * a_tot[..., None]
+    img.paste(Image.fromarray(np.clip(out, 0.0, 255.0).astype(np.uint8), "RGB"), (x, y))
 
 
 def render_glyph_line(text, glyph_dir):
@@ -555,23 +690,54 @@ def build(cfg, out_path=None, probe=False):
         elif typ == "code39":
             val_s = str(f["format"]).format(value=val) if f.get("format") else str(val)
             pad = f.get("pad", 4)
-            img = clean_box(img, region, pad=pad, row_thr=f.get("row_thr", 222.0))
+            img = clean_box(img, region, pad=pad, row_thr=f.get("row_thr", 222.0),
+                            noise_sigma=0.0 if f.get("paper_source") else 2.2)
             if f.get("paper_source"):
-                img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0))
+                img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0),
+                                        f.get("texture_feather", 4.0))
             size = f.get("size", [region[2] - region[0], region[3] - region[1]])
             mask, total = render_code39_mask(val_s, int(size[0]), int(size[1]), f.get("ss", 4))
-            if f.get("blur"):
-                mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))
             col = tuple(f["color"]) if f.get("color") else ink_color(arr0, region)
-            img = paste_mask(img, mask, tuple(f.get("pos", (region[0], region[1]))),
-                             col, f.get("alpha", 1.0))
-            log.append("code39 modules=%d text=%r size=%s" % (total, val_s, size))
+            tex = f.get("print_texture")
+            if isinstance(tex, dict) and tex.get("enabled", True):
+                pos = tuple(f.get("pos", (region[0], region[1])))
+                paste_textured_mask(
+                    img, mask, pos[0], pos[1], col,
+                    seed=tex.get("seed", 20270102),
+                    blur=tex.get("blur", f.get("blur", 0.45)),
+                    gamma=tex.get("gamma", 0.86),
+                    opacity=tex.get("opacity", 0.96),
+                    halo=tex.get("halo", 0.05),
+                    edge=tex.get("edge", 0.10),
+                    grain_strength=tex.get("grain", 0.20),
+                    noise_strength=tex.get("noise", 0.06),
+                    lowfreq_strength=tex.get("lowfreq", 0.075),
+                )
+                log.append("code39 modules=%d text=%r size=%s print_texture=on" % (total, val_s, size))
+            else:
+                if f.get("blur"):
+                    mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))
+                img = paste_mask(img, mask, tuple(f.get("pos", (region[0], region[1]))),
+                                 col, f.get("alpha", 1.0))
+                log.append("code39 modules=%d text=%r size=%s" % (total, val_s, size))
 
         elif typ == "glyph_line":
             val_s = str(f["format"]).format(value=val) if f.get("format") else str(val)
-            img = clean_box(img, region, pad=f.get("pad", 2), row_thr=f.get("row_thr", 222.0))
-            if f.get("paper_source"):
-                img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0))
+            if f.get("paper_mode") == "ink":
+                img = inpaint_ink_region(
+                    img, region,
+                    ink_thr=f.get("ink_thr", 190.0),
+                    dilate=f.get("ink_dilate", 3),
+                    ink_valid_thr=f.get("ink_valid_thr", 205.0),
+                    texture_source=f.get("ink_texture_source"),
+                    texture_blur=f.get("ink_texture_blur", 3.0),
+                )
+            else:
+                img = clean_box(img, region, pad=f.get("pad", 2), row_thr=f.get("row_thr", 222.0),
+                                noise_sigma=0.0 if f.get("paper_source") else 2.2)
+                if f.get("paper_source"):
+                    img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0),
+                                            f.get("texture_feather", 4.0))
             mask = render_glyph_line(val_s, f["glyph_dir"])
             if f.get("blur"):
                 mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))

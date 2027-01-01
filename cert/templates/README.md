@@ -15,7 +15,7 @@
 
 ## 1. `signers`：签发人模板
 
-按文件**下证时间（printDate）**自动匹配模板，不需要手动传模板参数。当前处于“先登记名称和日期骨架、再逐步补模板”阶段：`config` 为 `null` 的条目会正常参与日期匹配，但真正出图时会明确提示“目前只有名称和日期，版式配置尚未添加”。
+按文件**下证时间（printDate）**同时匹配签发人模板与注册证版式版本，不需要手动传模板参数。当前多数条目仍只有名称和日期骨架：`config` 为 `null` 的条目会正常参与日期匹配，但真正出图时会明确提示“目前只有名称和日期，版式配置尚未添加”。许瑞表 V2 已加入 `cert/xu_ruibiao_2011.json`，该配置带 `generation_scope=partial`（仅覆盖区域一/二，其余区域由 `tools/replace_xu2011_*.py` 专用预览管线处理）；通用入口 `cert_from_regno.py` 会识别该标记并报错停止，不会输出残缺证书。
 
 每个条目字段：
 
@@ -26,7 +26,8 @@
 | `doc_type` | `registration`（注册证）或 `renewal`（续展证明） |
 | `effective_from` | 适用下证日期起（含），ISO 日期 |
 | `effective_to` | 适用下证日期止（含）；`null` 表示至今/未定截止 |
-| `config` | 版式配置 JSON 路径，相对仓库根目录；`null` 表示待补模板 |
+| `config` | 该签发人的通用版式配置 JSON 路径，相对仓库根目录；`null` 表示待补模板 |
+| `version_configs` | 可选，按注册证版式版本 ID 指定专用配置路径，例如 `{"V2": "cert/xu_ruibiao_2011.json"}`；优先于 `config` |
 | `date_note` | 考证备注/约数说明，不影响匹配 |
 
 同一 `doc_type` 的有效日期区间不要重叠；重叠会导致自动匹配直接报错。精确交接日尚未确认时，先按考证资料归一到不重叠的近似边界，并 `date_note` 里注明原文区间，后续可随时修订。
@@ -35,7 +36,7 @@
 
 - 安青虎：2001-09-01 ~ 2008-02-29，待补模板
 - 李建昌：2008-03-01 ~ 2011-04-30，待补模板
-- 许瑞表：2011-05-01 ~ 2016-04-30，待补模板
+- 许瑞表：2011-05-01 ~ 2016-04-30，仅 V2 配了 `cert/xu_ruibiao_2011.json`（`generation_scope=partial`，专用预览），V3 仍待补模板
 - 刘俊臣：2016-05-01 ~ 2018-06-07，待补模板
 - 申长雨：2018-06-08 ~ 2026-09-29，已有模板 `cert/42500948.json`
 - 陈福利（代）：2026-09-30 ~ 2026-11-11，待补模板
@@ -47,7 +48,7 @@
 
 ## 2. `versions`：注册证版式版本沿革
 
-记录注册证（`doc_type: registration`）的版式版本，来源为 `source_doc` 和实物目录 `evidence_root`。**目前只做到索引骨架，`config` 均为 `null`，版式内容和配置后续再补；出图仍由 `signers` 选模板，版本信息仅解析并写入日志。**
+记录注册证（`doc_type: registration`）的版式版本，来源为 `source_doc` 和实物目录 `evidence_root`。日期的版式沿革与签发人各自独立匹配；实际配置按 `versions[].config → signers[].version_configs[版本id] → signers[].config` 的优先级选取，缺少匹配版本配置时明确报错，不回退到其他版式。当前只有许瑞表 V2 通过 `version_configs` 关联到 `cert/xu_ruibiao_2011.json`（`partial` 预览配置），其余版本 `config` 仍为 `null`。
 
 每个版本条目字段：
 
