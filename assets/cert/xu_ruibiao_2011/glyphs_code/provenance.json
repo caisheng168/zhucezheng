@@ -76,33 +76,33 @@
   ],
   "extra_sources": {
     "1": {
-      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_10259600_text.png",
-      "strip_sha256": "8e7a870a90b0b5148224b811a6df5c65049845d1cc7192b3b8c815eabb0aeff7",
-      "original_file": "16_2013版_第10259600号_局长签发_2013-02-07至2023-02-06.png",
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_11552855_text.png",
+      "strip_sha256": "fc1ea4a2b9e9a4513e320f68259fd1b1d7d549b44690f501de3c0f6ef73a4793",
+      "original_file": "许瑞表_2014版_第11552855号_妈咪全知道_01.png",
       "original_size": [
-        1828,
-        2716
+        1231,
+        438
       ],
       "origin_in_original": [
-        100,
-        225
+        400,
+        276
       ],
       "box_in_strip": [
-        45,
-        15,
-        55,
-        45
+        101,
+        12,
+        115,
+        56
       ],
       "target_size": [
-        13,
+        11,
         34
       ],
-      "target_width": 13,
+      "target_width": 11,
       "target_height": 34,
       "threshold": 0.0,
       "source_glyph_size": [
-        9,
-        23
+        14,
+        44
       ]
     },
     "3": {
