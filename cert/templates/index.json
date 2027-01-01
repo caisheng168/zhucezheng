@@ -1,0 +1,229 @@
+{
+  "schema": 2,
+  "updated": "2027-01-02",
+  "source_doc": "E:\\BaiduSyncdisk\\1抖音经销商原版资料\\赖茅\\商标注册证\\商标注册证版本变化_整理.md",
+  "evidence_root": "E:\\BaiduSyncdisk\\新建文件夹\\商标注册证签发局长\\许瑞表商标注册证",
+  "signers": [
+    {
+      "id": "an_qinghu_registration_2001",
+      "name": "安青虎",
+      "doc_type": "registration",
+      "effective_from": "2001-09-01",
+      "effective_to": "2008-02-29",
+      "config": null,
+      "date_note": "带签名证书注册日期约 2001-09 至 2008 年初；区间按现有考证归一化，精确交接日待补"
+    },
+    {
+      "id": "li_jianchang_registration_2008",
+      "name": "李建昌",
+      "doc_type": "registration",
+      "effective_from": "2008-03-01",
+      "effective_to": "2011-04-30",
+      "config": null,
+      "date_note": "2008 年初至 2011-04/05；2008-03-27 已代表商标局签约"
+    },
+    {
+      "id": "xu_ruibiao_registration_2011",
+      "name": "许瑞表",
+      "doc_type": "registration",
+      "effective_from": "2011-05-01",
+      "effective_to": "2016-04-30",
+      "config": null,
+      "date_note": "带签名证书注册日期约 2011-05 至 2016-04；2011-05-29 已签发大量证书"
+    },
+    {
+      "id": "liu_junchen_registration_2016",
+      "name": "刘俊臣",
+      "doc_type": "registration",
+      "effective_from": "2016-05-01",
+      "effective_to": "2018-06-07",
+      "config": null,
+      "date_note": "带签名证书注册日期约 2016-05 至 2018-06-07；2018-06-08 零时起改章改签"
+    },
+    {
+      "id": "shen_changyu_registration_2018",
+      "name": "申长雨",
+      "doc_type": "registration",
+      "effective_from": "2018-06-08",
+      "effective_to": "2026-09-29",
+      "config": "cert/42500948.json",
+      "date_note": "按证书签名/下证口径 2018-06-08 至 2026-09-29；带签名证书注册日期约 2018-05-14 至 2026-08 中下旬"
+    },
+    {
+      "id": "chen_fuli_dai_registration_2026",
+      "name": "陈福利（代）",
+      "doc_type": "registration",
+      "effective_from": "2026-09-30",
+      "effective_to": "2026-11-11",
+      "config": null,
+      "date_note": "代签期约 2026-09-29 至 2026-11-12；2026-10-08 起陆续下发；证书签名右侧标（代）"
+    },
+    {
+      "id": "chen_fuli_registration_2026",
+      "name": "陈福利",
+      "doc_type": "registration",
+      "effective_from": "2026-11-12",
+      "effective_to": null,
+      "config": null,
+      "date_note": "2026-11-12 正式任命后的去代版；至今未定截止日"
+    },
+    {
+      "id": "shen_changyu_renewal_2019",
+      "name": "申长雨",
+      "doc_type": "renewal",
+      "effective_from": "2019-04-01",
+      "effective_to": "2026-11-01",
+      "config": "cert/ext_template.json"
+    }
+  ],
+  "versions": [
+    {
+      "id": "V0",
+      "name": "中央私营企业局双签版",
+      "doc_type": "registration",
+      "effective_from": "1950-01-01",
+      "effective_to": "1952-10-31",
+      "signature": "局长＋副局长双签",
+      "issuer": "中央人民政府私营企业局",
+      "features": "局长、副局长并列双签；新中国早期证件形态。",
+      "config": null,
+      "date_note": "源表口径 1950—1952.11；1951『闪电』『泰山』、1952-07-01 第14884号『僧帽』实物；1952-11 起进入 V0.5。",
+      "evidence": "《商标注册证版本变化_整理.md》§一、§二 V0",
+      "samples": []
+    },
+    {
+      "id": "V0.5",
+      "name": "无签名栏版",
+      "doc_type": "registration",
+      "effective_from": "1952-11-01",
+      "effective_to": "1983-02-28",
+      "signature": "无",
+      "issuer": "中央工商行政管理局及其后机构",
+      "features": "无局长签字项。",
+      "config": null,
+      "date_note": "源表口径 1952.11—1982；1952-11 中央工商行政管理局成立。1983-01~02 原表未载，索引按相邻版本归一至 1983-03-01 前，待核。",
+      "evidence": "《商标注册证版本变化_整理.md》§一、§二 V0.5",
+      "samples": []
+    },
+    {
+      "id": "V1",
+      "name": "带封面·对开内页版",
+      "doc_type": "registration",
+      "effective_from": "1983-03-01",
+      "effective_to": "2000-12-31",
+      "signature": "局长签发",
+      "issuer": "中华人民共和国国家工商行政管理局商标局",
+      "features": "一本证：封面＋对开内页；设『局长签发』栏；1988/89 起内页右上贴 5 元印花税票。",
+      "config": null,
+      "date_note": "1983-03-01《商标法》施行起启用；1990年代实物为对开双页。结束日期按 V2 约 2001—2002 年改版归一，精确交接待核。",
+      "evidence": "《商标注册证版本变化_整理.md》§一、§二 V1",
+      "samples": []
+    },
+    {
+      "id": "V2",
+      "name": "A4 单页旧版（浅黄底）",
+      "doc_type": "registration",
+      "effective_from": "2001-01-01",
+      "effective_to": "2014-04-30",
+      "signature": "局长签发",
+      "issuer": "国家工商行政管理局商标局（2001-04 前）/ 国家工商行政管理总局商标局（2001-04 后）",
+      "features": "取消封面，单页 A4、浅黄底、烫金国徽、塑封；左上条形码 ZC+注册号+ZC；核定项目在正面；局长签发。",
+      "config": null,
+      "date_note": "约 2001—2002 年间改版，无官方公告；实物最早见 2002-11-28 第1949630号（安青虎签）。区间起点为索引归一化近似值。2014-05-01 启用 V3，实物 2015-01 起大批下发，2014-05~12 新旧并行。",
+      "evidence": "《商标注册证版本变化_整理.md》§二 V2、§四；许瑞表商标注册证实物",
+      "samples": [
+        "高清整页/01_2011版_第8726286号_局长签发_注册有效期限2011-11-14至2021-11-13.png",
+        "版本对照_参考件_非许瑞表/V2旧版_2002-11-28_第1949630号_安青虎签.png",
+        "版本对照_参考件_非许瑞表/V2旧版_2010-12-07_第7516702号_迈德思客_李建昌签.png"
+      ]
+    },
+    {
+      "id": "V3",
+      "name": "A4 新版（白底蓝框）",
+      "doc_type": "registration",
+      "effective_from": "2014-05-01",
+      "effective_to": "2016-12-31",
+      "signature": "局长＋发证机关",
+      "issuer": "中华人民共和国国家工商行政管理总局商标局",
+      "features": "白底蓝框；五项防伪；核定项目移至背面；字段改名；条形码 TMZC+注册号+D01T+YYMMDD；『局长签发』改『局长』＋『发证机关』。",
+      "config": null,
+      "date_note": "2014-04-28 公告自 2014-05-01 启用；2014-12-02 公布样式；2015-01 起大批下发；2014-05~12 过渡期新旧并行，按制证时间断代；2017-01 起 V4。",
+      "evidence": "《商标注册证版本变化_整理.md》§二 V3、§四；许瑞表商标注册证实物",
+      "samples": [
+        "高清整页/23_2014版_第12290966号_锦江都城_局长_注册日期2014-08-28.png",
+        "高清整页/04_2015版_第13739043号_局长_注册日期2015-02-28.png",
+        "高清整页/24_2015版_第13706870号_噹噹呀咪_局长_注册日期2015-02-14.png"
+      ]
+    },
+    {
+      "id": "V4",
+      "name": "单面版（取消覆膜）",
+      "doc_type": "registration",
+      "effective_from": "2017-01-01",
+      "effective_to": "2018-06-07",
+      "signature": "局长",
+      "issuer": "国家工商行政管理总局商标局",
+      "features": "双面打印改单面；核定项目回正面（放不下转背面/附页）；取消塑封/覆膜。",
+      "config": null,
+      "date_note": "2016-12-30 公告，自 2017 年 1 月起刊发注册公告的商标采用；版式同 V3 白底蓝框。2018-06-08 零时起 V5。",
+      "evidence": "《商标注册证版本变化_整理.md》§二 V4",
+      "samples": []
+    },
+    {
+      "id": "V5",
+      "name": "换章换签版（国知局）",
+      "doc_type": "registration",
+      "effective_from": "2018-06-08",
+      "effective_to": "2018-11-26",
+      "signature": "局长（申长雨）",
+      "issuer": "国家知识产权局",
+      "features": "版式同 V4；印章改『国家知识产权局』；签名由刘俊臣改为申长雨。",
+      "config": null,
+      "date_note": "国家知识产权局公告第267号：自 2018-06-08 零时起；2018-11-27 起 V5.1 加二维码。",
+      "evidence": "《商标注册证版本变化_整理.md》§二 V5",
+      "samples": []
+    },
+    {
+      "id": "V5.1",
+      "name": "加二维码/电子证版",
+      "doc_type": "registration",
+      "effective_from": "2018-11-27",
+      "effective_to": "2021-12-31",
+      "signature": "局长（申长雨）",
+      "issuer": "国家知识产权局",
+      "features": "纸质证左下增印查验二维码；同日商标电子注册证上线（PDF，与纸质并行）。",
+      "config": null,
+      "date_note": "2018-11-26 公告，2018-11-27 商标注册证明公示系统上线并加二维码；二维码不是 2018-06-08 换章时增加的。",
+      "evidence": "《商标注册证版本变化_整理.md》§二 V5.1",
+      "samples": []
+    },
+    {
+      "id": "V6",
+      "name": "全面电子证",
+      "doc_type": "registration",
+      "effective_from": "2022-01-01",
+      "effective_to": "2026-09-29",
+      "signature": "局长（申长雨）",
+      "issuer": "国家知识产权局（电子印章）",
+      "features": "停发纸质证，一律电子证（PDF）；版式沿用单面版，含局长签名、发证机关电子印章、二维码。",
+      "config": null,
+      "date_note": "国家知识产权局公告第453号：2022-01-01 起；过渡期 2021-10-15—12-31。2026-09-30 起签名换陈福利（代），进入 V7（版式未变）。",
+      "evidence": "《商标注册证版本变化_整理.md》§二 V6",
+      "samples": []
+    },
+    {
+      "id": "V7",
+      "name": "陈福利署名版（版式未变）",
+      "doc_type": "registration",
+      "effective_from": "2026-09-30",
+      "effective_to": null,
+      "signature": "局长（陈福利（代）→陈福利）",
+      "issuer": "国家知识产权局",
+      "features": "版式、印章、二维码均不变；仅签名由申长雨改为陈福利（代），2026-11-12 正式任命后去『代』。",
+      "config": null,
+      "date_note": "源表 V7：2026-09-07 核准批次（2026-10-08 起下发）为陈福利（代）；2026-11-12 正式任命后去『代』。本索引按签名/签发口径归一为 2026-09-30 起，与签发人索引一致。",
+      "evidence": "《商标注册证版本变化_整理.md》§一、§二 V7",
+      "samples": []
+    }
+  ]
+}

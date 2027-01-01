@@ -18,7 +18,7 @@
 | 自动分派 | 查号时先看名下有没有续展记录：有就出续展证明，没有就出注册证 |
 | 全要素还原 | PDF417、小字编码、二维码、商标图样、商品项目、注册人/地址、两个日期 |
 | 版式精确 | 字段坐标、字号、字距、字重、横向压缩比都从实物票面标定，不是目测 |
-| 防错校验 | 注册日期须在签发局长任期内，续展证明须在版式适用期内，越界直接报错 |
+| 防错校验 | 按文件下证时间（printDate）自动匹配模板，没有可用模板时直接报错 |
 | 批量调用 | 支持 `--json` 喂已知字段（跳过网络）、`--quiet` 只吐路径，方便插件集成 |
 
 ## 快速开始
@@ -67,6 +67,8 @@ python tools\cert_from_regno.py 63724439 --logo-scale 1.5
 
 退出码：`0` 成功，`2` 失败（stderr 里是 `ERROR: ...`）。
 
+模板选择不需要传参数：脚本读取 `cert/templates/index.json`，按文件下证时间 `printDate` 落入的有效期区间自动选择注册证或续展证明模板。索引里同时包含 `signers`（签发人模板）与 `versions`（注册证版式沿革，已登记 V0 至 V7，尚未配版式内容）；新增模板时在 `signers` 里增加一条 `id / name / doc_type / effective_from / effective_to / config` 记录即可，字段说明见 [cert/templates/README.md](cert/templates/README.md)。注册证出图日志会同时打印命中的版式版本（`[版本] Vx ...`）。
+
 ## 工作原理
 
 ```
@@ -77,8 +79,10 @@ python tools\cert_from_regno.py 63724439 --logo-scale 1.5
    │
    ├─ 新门户 pub.sbj.cnipa.gov.cn ──→ 旧库没记录时枚举 barCode 兜底
    │
-   ├─ 分派：有 XZHZ 记录 → 续展证明版式
-   │        否则        → 注册证版式
+   ├─ 分派：有 XZHZ 记录 → 续展证明，否则 → 注册证
+   │
+   ├─ 模板库 cert/templates/index.json
+   │        按 printDate 匹配 effective_from ~ effective_to 的模板条目
    │
    └─ 渲染引擎（配置驱动）
           擦除原字段 → 按标定的字号/字距/压缩比重绘 → 重画 PDF417/二维码 → 输出 JPG
@@ -98,6 +102,7 @@ python tools\cert_from_regno.py 63724439 --logo-scale 1.5
 tools/
   cert_gen.py           渲染引擎（配置驱动，读 JSON 画图）
   cert_from_regno.py    ★ 主入口：查号 → 取要素 → 出图
+  cert_templates.py     模板 / 版式版本索引解析与日期匹配
   cdp_probe.js          旧库抓取（CDP 驱动 Edge，过瑞数 WAF）
   cdp_pub.js            新门户枚举（同上）
   extract_code_glyphs.py   从参考票面提取左上 TMZC 小字 + 星号位图字形
@@ -109,6 +114,7 @@ tools/
 cert/
   42500948.json         注册证版式配置（字段坐标、字体、字号）
   ext_template.json     续展证明版式配置
+  templates/index.json  签发人模板索引 + 注册证版式版本索引（V0~V7）
   SKILL.md              方法论（坐标怎么量、字重怎么标定）
   REQUEST_TEMPLATE.md   需求模板（要用户提供什么）
 
@@ -147,7 +153,7 @@ aurabot/
 
 - 生成的证只用于已核实的商标信息核对，不替代官方证书
 - 公开库对个人和小微企业会脱敏（`*******`），这类字段需要人工补全，脚本会打 `!!` 提醒
-- 签发局长签名固定在模板上，脚本会校验注册日期是否在申长雨任期内（2018-05-01 ~ 2026-10）
+- 模板按文件下证时间 `printDate` 自动选择；当前注册证索引已登记安青虎至陈福利（安青虎、李建昌、许瑞表、刘俊臣、申长雨、陈福利（代）、陈福利），其中只有申长雨有现成模板；续展证明仍只保留申长雨模板（2019-04-01 ~ 2026-11-01）
 - 数据源是公开查询接口，有频率限制；旧库偶发返回空结果（WAF 卡住），重试一次通常就好
 
 ## 环境要求

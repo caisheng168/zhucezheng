@@ -12,7 +12,7 @@ cert_from_regno.py —— 给注册号，自动反查要素并填入固定模板
   2. 旧库空/字段不全 → 枚举 barCode（版式码 1021/1023/1011 × 版本 × 序号）
   3. 小字日期按三档规则推算（2022-2024 用 printDate；≤2021 用注册日+21；≥2025 用 printDate-1）
   4. 图样 imageUrl 从 getFdfsUrl 前缀拼出来下载
-  5. 套 cert/42500948.json 的坐标出图
+  5. 按文件下证时间（printDate）从模板库自动选模板出图
 """
 import argparse
 import sys as _sys
@@ -29,6 +29,11 @@ import ssl
 import subprocess
 import sys
 import urllib.request
+
+_TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+from cert_templates import TemplateError, load_config, resolve_template, resolve_version
 
 QUIET = False
 
@@ -52,20 +57,11 @@ def _genlog(line):
     except Exception:
         pass
 NODE = r"C:\Users\Administrator\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
-CONFIG = os.path.join(BASE, "cert", "42500948.json")
 OUT = os.path.join(BASE, "assets", "cert", "out_v3.jpg")
 LOGO_CACHE = os.path.join(BASE, "cert", "logo_cache")
 
 FDFS_PREFIX = "https://sbgswj.sbj.cnipa.gov.cn:9443/tmann"
 
-# 签发局长「申长雨」任期：只有任期内的注册日期才出图
-# 续展证明版式适用期（按出证日 printDate 判断）
-EXT_START = dt.date(2019, 4, 1)
-EXT_END = dt.date(2026, 11, 1)
-EXT_TEMPLATE = os.path.join(BASE, "cert", "ext_template.json")
-
-TENURE_START = dt.date(2018, 5, 1)
-TENURE_END = dt.date(2026, 10, 31)
 QR_HOST_NEW = "https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile"
 UA_MOBILE = ("Mozilla/5.0 (Linux; Android 14; 23013RK75C) AppleWebKit/537.36 "
              "(KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
@@ -295,11 +291,10 @@ def gen_renewal(regno, xz, reg_rec, out, quiet=False):
     if not (app_num and barcode):
         raise RuntimeError("续展记录缺少 appNum/fileBarcode，无法生成")
     print_d = _parse_date(xz.get("printDate"))
-    if print_d and not (EXT_START <= print_d <= EXT_END):
-        raise RuntimeError(
-            "续展证明出证日 %s 不在版式适用期（%s 至 %s），不予生成"
-            % (print_d.strftime("%Y-%m-%d"),
-               EXT_START.strftime("%Y-%m-%d"), EXT_END.strftime("%Y-%m-%d")))
+    if not print_d:
+        raise RuntimeError("续展记录缺少 printDate（下证时间），无法匹配模板")
+    tpl = resolve_template("renewal", print_d)
+    _say("[模板] %s（下证 %s）" % (tpl["name"], print_d.isoformat()))
     end_d = _parse_date(xz.get("endDate") or xz.get("extenEndDate"))
     if not end_d:
         raise RuntimeError("续展记录缺少 endDate，无法生成")
@@ -309,7 +304,7 @@ def gen_renewal(regno, xz, reg_rec, out, quiet=False):
     code_text = "*TMXZ%sXZHZ01*" % app_num
 
     d = 18 if len(str(cls)) >= 2 else 0
-    cfg = json.load(open(EXT_TEMPLATE, encoding="utf-8"))
+    cfg = load_config(tpl)
     cfg["data"].update({
         "pdf417": barcode,
         "code_text": code_text,
@@ -399,19 +394,17 @@ def main():
     cls = _m.group(0) if _m else cls_raw.strip(";； ")
     tm = rec.get("tmName", "")
     reg_d = _parse_date(rec.get("regDate"))
-
-    # 任期校验：签发局长申长雨（2018-05-01 ~ 2026-10），期外直接报错不出图
-    if reg_d and not (TENURE_START <= reg_d <= TENURE_END):
-        raise RuntimeError(
-            "注册日期 %s 不在签发局长申长雨任期内（%s 至 %s），不予生成"
-            % (reg_d.strftime("%Y-%m-%d"),
-               TENURE_START.strftime("%Y-%m-%d"),
-               TENURE_END.strftime("%Y-%m")))
     end_d = _parse_date(rec.get("endDate") or rec.get("extenEndDate") or rec.get("extenEnddate"))
     print_d = _parse_date(rec.get("printDate")) or _parse_date(
         str(rec.get("certValidInfo", ""))[-10:])
-    if not (reg_d and print_d):
-        _say("      缺少 regDate/printDate，无法推算小字")
+    if not print_d:
+        raise RuntimeError("缺少下证时间 printDate，无法匹配模板")
+    tpl = resolve_template("registration", print_d)
+    ver_tpl = resolve_version(print_d, "registration")
+    _say("[模板] %s（下证 %s）" % (tpl["name"], print_d.isoformat()))
+    _say("[版本] %s %s" % (ver_tpl["id"], ver_tpl["name"]))
+    if not reg_d:
+        _say("      缺少 regDate，无法推算小字")
         return 3
 
     barcode = rec.get("fileBarcode") or barcode
@@ -446,7 +439,9 @@ def main():
         "date_to": (end_d or reg_d.replace(year=reg_d.year + 10)).strftime("%Y年%m月%d日"),
         "qr": "%s?regNum=%s&&barCode=%s" % (QR_HOST_NEW, a.regno, barcode),
         "_meta": {"tmName": tm, "intlCls": cls, "printDate": print_d.isoformat(),
-                  "smallPrintDate": sp.isoformat(), "barcode": barcode, "masked": masked},
+                  "smallPrintDate": sp.isoformat(), "barcode": barcode, "masked": masked,
+                  "template_id": tpl["id"], "template_name": tpl["name"],
+                  "version_id": ver_tpl["id"], "version_name": ver_tpl["name"]},
     }
 
     _say("[2/4] %s | 第 %s 类 | %s | 注册 %s | 小字 %s" %
@@ -461,7 +456,7 @@ def main():
     if masked:
         _say("      !! 申请人/地址在公开数据里带星号（个人或部分企业被脱敏），需手工补全")
 
-    cfg = json.load(open(CONFIG, encoding="utf-8"))
+    cfg = load_config(tpl)
     cfg["data"] = data
     cfg["output"] = a.out
     if a.logo_scale:
