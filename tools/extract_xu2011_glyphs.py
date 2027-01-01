@@ -17,44 +17,45 @@ SRC = os.path.join(ROOT, "assets", "cert", "xu_ruibiao_2011", "template.png")
 OUT = os.path.join(ROOT, "assets", "cert", "xu_ruibiao_2011", "glyphs_code")
 REF_DIR = os.path.join(ROOT, "assets", "cert", "xu_ruibiao_2011", "refs")
 
-# 底图缺少的数字，从用户补充的同版/相邻版票面小字中提取。
+# 底图缺少的数字，改为从其他页面中更清楚的位置提取（不使用旧位置）。
 # box 是裁片内坐标（x1,y1,x2,y2，右/下开区间），避开上方条码和相邻字符。
+# 1 来自 16_10259600（2013 版高清页）；3/7/8 来自 09_8377974（2011 版高清页）。
 EXTRA = {
     "1": {
-        "strip": "xu2011_9210101_text.png",
-        "box": (90, 4, 95, 28),
-        "origin": (235, 249),
-        "original": "03_2012版_第9210101号_局长签发_注册有效期限2012-05-07至2022-05-06.png",
-        "size": (1629, 2340),
-        "target_w": 10,
+        "strip": "xu2011_10259600_text.png",
+        "box": (45, 10, 55, 45),
+        "origin": (100, 225),
+        "original": "16_2013版_第10259600号_局长签发_2013-02-07至2023-02-06.png",
+        "size": (1828, 2716),
+        "target_h": 34,
         "threshold": 0.0,
     },
     "3": {
-        "strip": "xu2011_8835737_text.png",
-        "box": (71, 4, 81, 30),
-        "origin": (252, 265),
-        "original": "许瑞表_2011版_第8835737号_噹噹呀咪_01.png",
-        "size": (1722, 2435),
-        "target_w": 20,
-        "threshold": 0.30,
+        "strip": "xu2011_8377974_text.png",
+        "box": (76, 10, 90, 40),
+        "origin": (400, 395),
+        "original": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+        "size": (2481, 3509),
+        "target_h": 34,
+        "threshold": 0.0,
     },
     "7": {
-        "strip": "xu2011_8835737_text.png",
-        "box": (94, 4, 104, 30),
-        "origin": (252, 265),
-        "original": "许瑞表_2011版_第8835737号_噹噹呀咪_01.png",
-        "size": (1722, 2435),
-        "target_w": 20,
-        "threshold": 0.15,
+        "strip": "xu2011_8377974_text.png",
+        "box": (108, 10, 123, 40),
+        "origin": (400, 395),
+        "original": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+        "size": (2481, 3509),
+        "target_h": 34,
+        "threshold": 0.0,
     },
     "8": {
-        "strip": "xu2011_8726286_text.png",
-        "box": (52, 4, 62, 27),
-        "origin": (250, 236),
-        "original": "01_2011版_第8726286号_局长签发_注册有效期限2011-11-14至2021-11-13.png",
-        "size": (1654, 2338),
-        "target_w": 20,
-        "threshold": 0.30,
+        "strip": "xu2011_8377974_text.png",
+        "box": (58, 10, 74, 40),
+        "origin": (400, 395),
+        "original": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+        "size": (2481, 3509),
+        "target_h": 34,
+        "threshold": 0.0,
     },
 }
 
@@ -89,19 +90,22 @@ def alpha_from_strip(path, box):
 
 
 def normalized_extra_glyph(ch, info):
-    """缩放到底图数字的 34px 高度/20px 字身宽（1 为窄字形 10px），并按阈值校准墨色。"""
+    """按原字形比例缩放到底图 34px 字高，仅做墨色阈值校准。"""
     path = os.path.join(REF_DIR, info["strip"])
     a = alpha_from_strip(path, info["box"])
     h, w = a.shape
     img = Image.fromarray(np.uint8(np.clip(a * 255.0, 0, 255)))
-    img = img.resize((info["target_w"], 34), Image.LANCZOS)
+    target_h = int(info.get("target_h", 34))
+    target_w = max(1, int(round(w * target_h / float(h))))
+    img = img.resize((target_w, target_h), Image.LANCZOS)
     z = np.array(img).astype(np.float32) / 255.0
     t = float(info["threshold"])
     if t > 0:
         z = np.clip((z - t) / (1.0 - t), 0.0, 1.0)
     z[z < 0.05] = 0.0
     ys, xs = np.where(z > 0.05)
-    return z[ys.min():ys.max() + 1, xs.min():xs.max() + 1], {"source_w": w, "source_h": h}
+    z = z[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    return z, {"source_w": w, "source_h": h, "target_w": target_w, "target_h": target_h}
 
 
 def main():
@@ -143,6 +147,10 @@ def main():
     for ch in EXTRA:
         # 新字形按底边对齐到 35px 行高。
         tops[ch] = 35 - alphas[ch].shape[0]
+    # 数字1较窄，在 21.2px 的字格内居中；3/7/8 也按字格居中，避免字距忽左忽右。
+    offsets = {}
+    for ch in EXTRA:
+        offsets[ch] = max(0.0, (adv[ch] - alphas[ch].shape[1]) / 2.0)
     files = {"*": "star.png", "Z": "Z.png", "C": "C.png"}
     for d in "0123456789":
         files[d] = d + ".png"
@@ -150,9 +158,10 @@ def main():
         "line_h": 35,
         "advances": adv,
         "tops": tops,
+        "offsets": offsets,
         "files": files,
         "missing_digits": missing,
-        "note": "许瑞表2011版左上小字；底图提取 0/2/4/5/6/9 及字母星号，1/3/7/8 取自补充同版票面，数字0-9已补齐",
+        "note": "许瑞表2011版左上小字；底图提取 0/2/4/5/6/9 及字母星号，1 取自 16_10259600、3/7/8 取自 09_8377974，数字0-9已补齐",
     }
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as fh:
         json.dump(metrics, fh, ensure_ascii=False, indent=2)
@@ -169,7 +178,8 @@ def main():
             "origin_in_original": list(info["origin"]),
             "box_in_strip": list(info["box"]),
             "target_size": [int(alphas[ch].shape[1]), int(alphas[ch].shape[0])],
-            "target_width": info["target_w"],
+            "target_width": extra_meta[ch]["target_w"],
+            "target_height": extra_meta[ch]["target_h"],
             "threshold": info["threshold"],
             "source_glyph_size": [extra_meta[ch]["source_w"], extra_meta[ch]["source_h"]],
         }

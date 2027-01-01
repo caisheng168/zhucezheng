@@ -328,6 +328,7 @@ def render_glyph_line(text, glyph_dir):
         meta = json.load(fh)
     adv = meta["advances"]
     tops = meta.get("tops", {})
+    offsets = meta.get("offsets", {})
     files = meta.get("files", {})
     line_h = int(meta.get("line_h", 1))
     items = []
@@ -344,7 +345,7 @@ def render_glyph_line(text, glyph_dir):
             continue
         g = np.array(Image.open(p).convert("L")).astype(np.float32)
         top = int(tops.get(ch, 0))
-        items.append((int(round(x)), top, g))
+        items.append((int(round(x + float(offsets.get(ch, 0.0)))), top, g))
         x += float(adv[ch])
     if missing:
         raise RuntimeError("位图字形缺失（%s）：%s；请补参考图后重新提取" % (glyph_dir, "".join(sorted(set(missing)))))

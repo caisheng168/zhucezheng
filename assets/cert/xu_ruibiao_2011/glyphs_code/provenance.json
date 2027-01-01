@@ -76,119 +76,123 @@
   ],
   "extra_sources": {
     "1": {
-      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_9210101_text.png",
-      "strip_sha256": "e5d70eb78c34bd689042387266a04c19abeccfb1b17f4ce02ee133fe03c21ed8",
-      "original_file": "03_2012版_第9210101号_局长签发_注册有效期限2012-05-07至2022-05-06.png",
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_10259600_text.png",
+      "strip_sha256": "8e7a870a90b0b5148224b811a6df5c65049845d1cc7192b3b8c815eabb0aeff7",
+      "original_file": "16_2013版_第10259600号_局长签发_2013-02-07至2023-02-06.png",
       "original_size": [
-        1629,
-        2340
+        1828,
+        2716
       ],
       "origin_in_original": [
-        235,
-        249
+        100,
+        225
       ],
       "box_in_strip": [
-        90,
-        4,
-        95,
-        28
+        45,
+        10,
+        55,
+        45
       ],
       "target_size": [
         10,
         34
       ],
       "target_width": 10,
+      "target_height": 34,
       "threshold": 0.0,
       "source_glyph_size": [
-        5,
-        18
+        9,
+        31
       ]
     },
     "3": {
-      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8835737_text.png",
-      "strip_sha256": "3c504e0366876631f7f0a049eef045f23045c8809f38da42abdf98560e73993b",
-      "original_file": "许瑞表_2011版_第8835737号_噹噹呀咪_01.png",
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8377974_text.png",
+      "strip_sha256": "8a9f227bec8a9af8fb3224129079bd45c46f0a140fbf26e698dc0a7add2d177a",
+      "original_file": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
       "original_size": [
-        1722,
-        2435
+        2481,
+        3509
       ],
       "origin_in_original": [
-        252,
-        265
+        400,
+        395
       ],
       "box_in_strip": [
-        71,
-        4,
-        81,
-        30
+        76,
+        10,
+        90,
+        40
       ],
       "target_size": [
-        20,
+        18,
         34
       ],
-      "target_width": 20,
-      "threshold": 0.3,
+      "target_width": 18,
+      "target_height": 34,
+      "threshold": 0.0,
       "source_glyph_size": [
-        10,
-        19
+        14,
+        27
       ]
     },
     "7": {
-      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8835737_text.png",
-      "strip_sha256": "3c504e0366876631f7f0a049eef045f23045c8809f38da42abdf98560e73993b",
-      "original_file": "许瑞表_2011版_第8835737号_噹噹呀咪_01.png",
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8377974_text.png",
+      "strip_sha256": "8a9f227bec8a9af8fb3224129079bd45c46f0a140fbf26e698dc0a7add2d177a",
+      "original_file": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
       "original_size": [
-        1722,
-        2435
+        2481,
+        3509
       ],
       "origin_in_original": [
-        252,
-        265
+        400,
+        395
       ],
       "box_in_strip": [
-        94,
-        4,
-        104,
-        30
+        108,
+        10,
+        123,
+        40
+      ],
+      "target_size": [
+        19,
+        34
+      ],
+      "target_width": 19,
+      "target_height": 34,
+      "threshold": 0.0,
+      "source_glyph_size": [
+        15,
+        27
+      ]
+    },
+    "8": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8377974_text.png",
+      "strip_sha256": "8a9f227bec8a9af8fb3224129079bd45c46f0a140fbf26e698dc0a7add2d177a",
+      "original_file": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+      "original_size": [
+        2481,
+        3509
+      ],
+      "origin_in_original": [
+        400,
+        395
+      ],
+      "box_in_strip": [
+        58,
+        10,
+        74,
+        40
       ],
       "target_size": [
         20,
         34
       ],
       "target_width": 20,
-      "threshold": 0.15,
+      "target_height": 34,
+      "threshold": 0.0,
       "source_glyph_size": [
-        10,
-        19
-      ]
-    },
-    "8": {
-      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8726286_text.png",
-      "strip_sha256": "a5cb2ca37ea2f6b567b77fa9ad0917d8f09eeeb26a69649f10ee2f22ef6c3c7f",
-      "original_file": "01_2011版_第8726286号_局长签发_注册有效期限2011-11-14至2021-11-13.png",
-      "original_size": [
-        1654,
-        2338
-      ],
-      "origin_in_original": [
-        250,
-        236
-      ],
-      "box_in_strip": [
-        52,
-        4,
-        62,
+        16,
         27
-      ],
-      "target_size": [
-        20,
-        33
-      ],
-      "target_width": 20,
-      "threshold": 0.3,
-      "source_glyph_size": [
-        10,
-        18
       ]
     }
   },
