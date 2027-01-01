@@ -1,0 +1,196 @@
+{
+  "source": "C:\\Users\\Administrator\\Documents\\deepseek-harness\\default-workspace\\assets\\cert\\xu_ruibiao_2011\\template.png",
+  "source_size": [
+    3264,
+    4491
+  ],
+  "glyphs": {
+    "*": [
+      752,
+      482,
+      765,
+      495
+    ],
+    "Z": [
+      699,
+      478,
+      727,
+      512
+    ],
+    "C": [
+      727,
+      478,
+      751,
+      512
+    ],
+    "0": [
+      576,
+      479,
+      596,
+      513
+    ],
+    "2": [
+      597,
+      479,
+      617,
+      512
+    ],
+    "4": [
+      555,
+      479,
+      575,
+      512
+    ],
+    "5": [
+      660,
+      478,
+      680,
+      512
+    ],
+    "6": [
+      533,
+      479,
+      553,
+      513
+    ],
+    "9": [
+      618,
+      478,
+      638,
+      512
+    ]
+  },
+  "nine_averaged_from": [
+    [
+      618,
+      478,
+      638,
+      512
+    ],
+    [
+      639,
+      478,
+      659,
+      512
+    ]
+  ],
+  "extra_sources": {
+    "1": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_9210101_text.png",
+      "strip_sha256": "e5d70eb78c34bd689042387266a04c19abeccfb1b17f4ce02ee133fe03c21ed8",
+      "original_file": "03_2012版_第9210101号_局长签发_注册有效期限2012-05-07至2022-05-06.png",
+      "original_size": [
+        1629,
+        2340
+      ],
+      "origin_in_original": [
+        235,
+        249
+      ],
+      "box_in_strip": [
+        90,
+        4,
+        95,
+        28
+      ],
+      "target_size": [
+        10,
+        34
+      ],
+      "target_width": 10,
+      "threshold": 0.0,
+      "source_glyph_size": [
+        5,
+        18
+      ]
+    },
+    "3": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8835737_text.png",
+      "strip_sha256": "3c504e0366876631f7f0a049eef045f23045c8809f38da42abdf98560e73993b",
+      "original_file": "许瑞表_2011版_第8835737号_噹噹呀咪_01.png",
+      "original_size": [
+        1722,
+        2435
+      ],
+      "origin_in_original": [
+        252,
+        265
+      ],
+      "box_in_strip": [
+        71,
+        4,
+        81,
+        30
+      ],
+      "target_size": [
+        20,
+        34
+      ],
+      "target_width": 20,
+      "threshold": 0.3,
+      "source_glyph_size": [
+        10,
+        19
+      ]
+    },
+    "7": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8835737_text.png",
+      "strip_sha256": "3c504e0366876631f7f0a049eef045f23045c8809f38da42abdf98560e73993b",
+      "original_file": "许瑞表_2011版_第8835737号_噹噹呀咪_01.png",
+      "original_size": [
+        1722,
+        2435
+      ],
+      "origin_in_original": [
+        252,
+        265
+      ],
+      "box_in_strip": [
+        94,
+        4,
+        104,
+        30
+      ],
+      "target_size": [
+        20,
+        34
+      ],
+      "target_width": 20,
+      "threshold": 0.15,
+      "source_glyph_size": [
+        10,
+        19
+      ]
+    },
+    "8": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs/xu2011_8726286_text.png",
+      "strip_sha256": "a5cb2ca37ea2f6b567b77fa9ad0917d8f09eeeb26a69649f10ee2f22ef6c3c7f",
+      "original_file": "01_2011版_第8726286号_局长签发_注册有效期限2011-11-14至2021-11-13.png",
+      "original_size": [
+        1654,
+        2338
+      ],
+      "origin_in_original": [
+        250,
+        236
+      ],
+      "box_in_strip": [
+        52,
+        4,
+        62,
+        27
+      ],
+      "target_size": [
+        20,
+        33
+      ],
+      "target_width": 20,
+      "threshold": 0.3,
+      "source_glyph_size": [
+        10,
+        18
+      ]
+    }
+  },
+  "missing_digits": []
+}

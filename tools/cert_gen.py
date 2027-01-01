@@ -60,29 +60,29 @@ def ink_color(arr, box):
     return tuple(int(v) for v in np.median(sel, axis=0))
 
 
-def _clean_row(arr, y, x1, x2, step):
+def _clean_row(arr, y, x1, x2, step, row_thr=222.0):
     H = arr.shape[0]
     yy = y + step * 2
     for _ in range(50):
         if not (0 <= yy < H):
             return None
         row = arr[yy, x1:x2]
-        if len(row) and (row.min(1) > 222).mean() > 0.985:
+        if len(row) and (row.min(1) > row_thr).mean() > 0.985:
             return np.median(row, axis=0)
         yy += step
     return None
 
 
-def clean_box(img, box, pad=3, feather=2, kill_dark=0):
-    """白纸底擦除：上下干净行中位色做垂直渐变 + 纸纹噪点 + 羽化 + 可选清暗点"""
+def clean_box(img, box, pad=3, feather=2, kill_dark=0, row_thr=222.0):
+    """纸张底擦除：上下干净行中位色做垂直渐变 + 纸纹噪点 + 羽化 + 可选清暗点"""
     arr = np.array(img).astype(np.float32)
     H, W = arr.shape[:2]
     x1, y1, x2, y2 = box
     x1, y1 = max(0, x1 - pad), max(0, y1 - pad)
     x2, y2 = min(W, x2 + pad), min(H, y2 + pad)
 
-    top = _clean_row(arr, y1, x1, x2, -1)
-    bot = _clean_row(arr, y2, x1, x2, +1)
+    top = _clean_row(arr, y1, x1, x2, -1, row_thr)
+    bot = _clean_row(arr, y2, x1, x2, +1, row_thr)
     if top is None and bot is None:
         paper = arr[arr.min(2) > 235]
         base = np.median(paper, axis=0) if len(paper) else np.array([252., 252., 252.])
@@ -129,6 +129,21 @@ def clean_box(img, box, pad=3, feather=2, kill_dark=0):
             ImageFilter.MedianFilter(3))
         arr[y1:y2, x1:x2] = np.array(reg_img).astype(np.float32)
 
+    return Image.fromarray(arr.astype(np.uint8))
+
+
+def add_paper_texture(img, region, source_box, blur_radius=3.0):
+    """把邻近干净纸张的高频纹理叠到已擦除区域（仅用于有底纹的旧版证书）。"""
+    arr = np.array(img).astype(np.float32)
+    x1, y1, x2, y2 = region
+    sx1, sy1, sx2, sy2 = source_box
+    src_img = img.crop((sx1, sy1, sx2, sy2)).convert("RGB")
+    if src_img.size != (x2 - x1, y2 - y1):
+        src_img = src_img.resize((x2 - x1, y2 - y1), Image.LANCZOS)
+    src = np.array(src_img).astype(np.float32)
+    low = np.array(src_img.filter(ImageFilter.GaussianBlur(float(blur_radius)))).astype(np.float32)
+    tex = src - low
+    arr[y1:y2, x1:x2] = np.clip(arr[y1:y2, x1:x2] + tex, 0, 255)
     return Image.fromarray(arr.astype(np.uint8))
 
 
@@ -256,6 +271,94 @@ def draw_field(img, ink, text, font_path, mode="natural", color=None, limit_w=No
 
 
 # ---------------- 条码 / 二维码 ----------------
+# Code 39 标准编码：每个字符 9 个单元（5 条 4 空），1=宽单元，0=窄单元。
+CODE39_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%"
+CODE39_VALUES = [
+    0x034, 0x121, 0x061, 0x160, 0x031, 0x130, 0x070, 0x025, 0x124, 0x064,
+    0x109, 0x049, 0x148, 0x019, 0x118, 0x058, 0x00D, 0x10C, 0x04C, 0x01C,
+    0x103, 0x043, 0x142, 0x013, 0x112, 0x052, 0x007, 0x106, 0x046, 0x016,
+    0x181, 0x0C1, 0x1C0, 0x091, 0x190, 0x0D0, 0x085, 0x184, 0x0C4, 0x0A8,
+    0x0A2, 0x08A, 0x02A,
+]
+CODE39_STAR = 0x094
+
+
+def render_code39_mask(text, width, height, ss=4):
+    """把 Code39 文本画成 L 掩码（白色=条）。不画静区，首尾加起止符 *。"""
+    data = str(text).upper()
+    symbols = ["*"] + list(data) + ["*"]
+    modules = []
+    for si, ch in enumerate(symbols):
+        if ch == "*":
+            code = CODE39_STAR
+        else:
+            idx = CODE39_CHARS.find(ch)
+            if idx < 0:
+                raise RuntimeError("Code39 不支持的字符: %r" % ch)
+            code = CODE39_VALUES[idx]
+        for i in range(9):
+            modules.append((3 if (code >> (8 - i)) & 1 else 1, i % 2 == 0))
+        if si + 1 < len(symbols):
+            modules.append((1, False))
+    total = sum(v for v, _ in modules)
+    W, H = max(1, int(width) * int(ss)), max(1, int(height) * int(ss))
+    hi = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(hi)
+    x = 0.0
+    for v, bar in modules:
+        x2 = x + v * W / float(total)
+        if bar:
+            a, b = int(round(x)), int(round(x2)) - 1
+            if b < a:
+                b = a
+            d.rectangle([a, 0, b, H - 1], fill=255)
+        x = x2
+    return hi.resize((int(width), int(height)), Image.LANCZOS), total
+
+
+def render_glyph_line(text, glyph_dir):
+    """按提取的位图字形排版一整行小字；返回 L 掩码。
+
+    与 render_bitmap_code 不同：这里是通用逐字排版，缺字形会明确报错，
+    不会悄悄回退到其他字体。
+    """
+    text = str(text)
+    meta_path = os.path.join(glyph_dir, "metrics.json")
+    with open(meta_path, encoding="utf-8") as fh:
+        meta = json.load(fh)
+    adv = meta["advances"]
+    tops = meta.get("tops", {})
+    files = meta.get("files", {})
+    line_h = int(meta.get("line_h", 1))
+    items = []
+    missing = []
+    x = 0.0
+    for ch in text:
+        if ch == " ":
+            x += float(adv[" "])
+            continue
+        fname = files.get(ch) or ("star.png" if ch == "*" else ch + ".png")
+        p = os.path.join(glyph_dir, fname)
+        if ch not in adv or not os.path.exists(p):
+            missing.append(ch)
+            continue
+        g = np.array(Image.open(p).convert("L")).astype(np.float32)
+        top = int(tops.get(ch, 0))
+        items.append((int(round(x)), top, g))
+        x += float(adv[ch])
+    if missing:
+        raise RuntimeError("位图字形缺失（%s）：%s；请补参考图后重新提取" % (glyph_dir, "".join(sorted(set(missing)))))
+    if not items:
+        raise RuntimeError("位图字形行为空")
+    W = max(px + g.shape[1] for px, _, g in items)
+    H = max(line_h, max(top + g.shape[0] for _, top, g in items))
+    can = np.zeros((H, W), np.float32)
+    for px, top, g in items:
+        H2, W2 = g.shape
+        can[top:top + H2, px:px + W2] = np.maximum(can[top:top + H2, px:px + W2], g)
+    return Image.fromarray(np.clip(can, 0, 255).astype(np.uint8))
+
+
 def render_pdf417(data, width, height, columns=4, security_level=4):
     import pdf417gen
     codes = pdf417gen.encode(data, columns=columns, security_level=security_level)
@@ -428,6 +531,34 @@ def build(cfg, out_path=None, probe=False):
             pos = tuple(f.get("pos", (region[0] + 2, region[1] + 5)))
             img.paste(Image.merge("RGB", [bc] * 3), pos)
             log.append("pdf417 rows=%d rows_px=%s" % (rows, f.get("size", [349, 39])))
+
+        elif typ == "code39":
+            val_s = str(f["format"]).format(value=val) if f.get("format") else str(val)
+            pad = f.get("pad", 4)
+            img = clean_box(img, region, pad=pad, row_thr=f.get("row_thr", 222.0))
+            if f.get("paper_source"):
+                img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0))
+            size = f.get("size", [region[2] - region[0], region[3] - region[1]])
+            mask, total = render_code39_mask(val_s, int(size[0]), int(size[1]), f.get("ss", 4))
+            if f.get("blur"):
+                mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))
+            col = tuple(f["color"]) if f.get("color") else ink_color(arr0, region)
+            img = paste_mask(img, mask, tuple(f.get("pos", (region[0], region[1]))),
+                             col, f.get("alpha", 1.0))
+            log.append("code39 modules=%d text=%r size=%s" % (total, val_s, size))
+
+        elif typ == "glyph_line":
+            val_s = str(f["format"]).format(value=val) if f.get("format") else str(val)
+            img = clean_box(img, region, pad=f.get("pad", 2), row_thr=f.get("row_thr", 222.0))
+            if f.get("paper_source"):
+                img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0))
+            mask = render_glyph_line(val_s, f["glyph_dir"])
+            if f.get("blur"):
+                mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))
+            col = tuple(f["color"]) if f.get("color") else ink_color(arr0, region)
+            img = paste_mask(img, mask, tuple(f.get("pos", (region[0], region[1]))),
+                             col, f.get("alpha", 1.0))
+            log.append("glyph_line %r width=%d" % (val_s, mask.width))
 
         elif typ == "qr":
             size = f.get("size", 171)
@@ -606,7 +737,10 @@ def build(cfg, out_path=None, probe=False):
         return None, log
 
     out = out_path or cfg.get("output", "out.jpg")
-    img.save(out, quality=cfg.get("quality", 90), subsampling=0)
+    if str(out).lower().endswith(".png"):
+        img.save(out)
+    else:
+        img.save(out, quality=cfg.get("quality", 90), subsampling=0)
     return img, log
 
 

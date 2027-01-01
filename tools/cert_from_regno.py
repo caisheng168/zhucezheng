@@ -430,6 +430,7 @@ def main():
     data = {
         "pdf417": barcode,
         "code_text": code_text,
+        "reg_no": a.regno,
         "cert_no": a.regno,
         "class_no": cls,
         "goods": normalize_goods(rec.get("goods"), cls),
