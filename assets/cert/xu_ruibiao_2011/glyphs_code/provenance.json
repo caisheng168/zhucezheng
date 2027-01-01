@@ -89,20 +89,20 @@
       ],
       "box_in_strip": [
         45,
-        10,
+        15,
         55,
         45
       ],
       "target_size": [
-        10,
+        13,
         34
       ],
-      "target_width": 10,
+      "target_width": 13,
       "target_height": 34,
       "threshold": 0.0,
       "source_glyph_size": [
         9,
-        31
+        23
       ]
     },
     "3": {

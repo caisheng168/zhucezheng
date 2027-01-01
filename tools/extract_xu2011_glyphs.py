@@ -23,7 +23,7 @@ REF_DIR = os.path.join(ROOT, "assets", "cert", "xu_ruibiao_2011", "refs")
 EXTRA = {
     "1": {
         "strip": "xu2011_10259600_text.png",
-        "box": (45, 10, 55, 45),
+        "box": (45, 15, 55, 45),
         "origin": (100, 225),
         "original": "16_2013版_第10259600号_局长签发_2013-02-07至2023-02-06.png",
         "size": (1828, 2716),
