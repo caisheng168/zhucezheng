@@ -1,0 +1,241 @@
+{
+  "source": "C:\\Users\\Administrator\\Documents\\deepseek-harness\\default-workspace\\assets\\cert\\xu_ruibiao_2011\\template.png",
+  "source_size": [
+    3264,
+    4491
+  ],
+  "base_glyphs": {
+    "0": {
+      "box": [
+        2478,
+        380,
+        2514,
+        442
+      ],
+      "raw_size": [
+        33,
+        52
+      ],
+      "size": [
+        34,
+        51
+      ]
+    },
+    "2": {
+      "box": [
+        2515,
+        380,
+        2552,
+        442
+      ],
+      "raw_size": [
+        35,
+        53
+      ],
+      "size": [
+        35,
+        51
+      ]
+    },
+    "4": {
+      "box": [
+        2438,
+        380,
+        2476,
+        442
+      ],
+      "raw_size": [
+        35,
+        52
+      ],
+      "size": [
+        36,
+        51
+      ]
+    },
+    "5": {
+      "box": [
+        2631,
+        380,
+        2663,
+        442
+      ],
+      "raw_size": [
+        29,
+        53
+      ],
+      "size": [
+        29,
+        51
+      ]
+    },
+    "6": {
+      "box": [
+        2401,
+        380,
+        2438,
+        442
+      ],
+      "raw_size": [
+        33,
+        53
+      ],
+      "size": [
+        33,
+        51
+      ]
+    },
+    "9": {
+      "box": [
+        2553,
+        380,
+        2589,
+        442
+      ],
+      "raw_size": [
+        34,
+        53
+      ],
+      "size": [
+        34,
+        51
+      ]
+    }
+  },
+  "extra_sources": {
+    "1": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs_top/top_16_10259600.png",
+      "strip_sha256": "9f04e2935f80b3fc20f42a8b9da9ca48b9232a01245ab1ee5894e2b4479b1f7d",
+      "original_file": "16_2013版_第10259600号_局长签发_2013-02-07至2023-02-06.png",
+      "original_size": [
+        1828,
+        2716
+      ],
+      "origin_in_original": [
+        1220,
+        110
+      ],
+      "box_in_strip": [
+        148,
+        48,
+        166,
+        91
+      ],
+      "target_size": [
+        21,
+        51
+      ],
+      "target_height": 51,
+      "post": {
+        "gamma": 1.12,
+        "blur": 0.3,
+        "gain": 0.94
+      },
+      "source_glyph_size": [
+        14,
+        38
+      ]
+    },
+    "3": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs_top/top_09_8377974.png",
+      "strip_sha256": "be845b470a583a9dd332affc3278fb40d9748278c60772b9e6be756da518a29d",
+      "original_file": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+      "original_size": [
+        2481,
+        3509
+      ],
+      "origin_in_original": [
+        1700,
+        290
+      ],
+      "box_in_strip": [
+        232,
+        38,
+        259,
+        82
+      ],
+      "target_size": [
+        31,
+        51
+      ],
+      "target_height": 51,
+      "post": {
+        "gamma": 1.12,
+        "blur": 0.3,
+        "gain": 0.94
+      },
+      "source_glyph_size": [
+        24,
+        41
+      ]
+    },
+    "7": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs_top/top_09_8377974.png",
+      "strip_sha256": "be845b470a583a9dd332affc3278fb40d9748278c60772b9e6be756da518a29d",
+      "original_file": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+      "original_size": [
+        2481,
+        3509
+      ],
+      "origin_in_original": [
+        1700,
+        290
+      ],
+      "box_in_strip": [
+        263,
+        38,
+        291,
+        82
+      ],
+      "target_size": [
+        33,
+        51
+      ],
+      "target_height": 51,
+      "post": {
+        "gamma": 1.12,
+        "blur": 0.3,
+        "gain": 0.94
+      },
+      "source_glyph_size": [
+        26,
+        41
+      ]
+    },
+    "8": {
+      "strip": "assets/cert/xu_ruibiao_2011/refs_top/top_09_8377974.png",
+      "strip_sha256": "be845b470a583a9dd332affc3278fb40d9748278c60772b9e6be756da518a29d",
+      "original_file": "09_2011版_第8377974号_茶大爷_局长签发_2011-06-21至2021-06-20.png",
+      "original_size": [
+        2481,
+        3509
+      ],
+      "origin_in_original": [
+        1700,
+        290
+      ],
+      "box_in_strip": [
+        204,
+        38,
+        230,
+        83
+      ],
+      "target_size": [
+        30,
+        51
+      ],
+      "target_height": 51,
+      "post": {
+        "gamma": 1.12,
+        "blur": 0.3,
+        "gain": 0.94
+      },
+      "source_glyph_size": [
+        23,
+        41
+      ]
+    }
+  },
+  "missing_digits": [],
+  "digit_cell": 38.0
+}

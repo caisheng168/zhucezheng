@@ -1,10 +1,11 @@
 {
-  "_comment": "许瑞表2011版（V2）底版；当前只配置区域一：左上Code39条码与下方小字数字",
+  "_comment": "许瑞表2011版（V2）底版；当前配置区域一（左上条码+小字）与区域二（右上注册号）",
   "template": "assets/cert/xu_ruibiao_2011/template.png",
   "output": "assets/cert/out_xu2011_area1.png",
   "quality": 95,
   "data": {
-    "reg_no": "6402995"
+    "reg_no": "6402995",
+    "cert_no": "6402995"
   },
   "fields": [
     {
@@ -31,6 +32,18 @@
       "pad": 3,
       "row_thr": 170,
       "paper_source": [456, 524, 805, 571],
+      "texture_blur": 3.0
+    },
+    {
+      "key": "cert_no",
+      "type": "glyph_line",
+      "format": "{value}",
+      "glyph_dir": "assets/cert/xu_ruibiao_2011/glyphs_top",
+      "region": [2385, 378, 2695, 445],
+      "pos": [2400, 385],
+      "pad": 0,
+      "row_thr": 180,
+      "paper_source": [2385, 455, 2695, 521],
       "texture_blur": 3.0
     }
   ]
