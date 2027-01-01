@@ -10,7 +10,7 @@ import json
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "cert", "xu_ruibiao_2011", "template.png")
@@ -29,6 +29,7 @@ EXTRA = {
         "size": (1231, 438),
         "target_h": 34,
         "threshold": 0.0,
+        "post": {"gamma": 1.2, "blur": 0.35, "gain": 0.90},
     },
     "3": {
         "strip": "xu2011_8377974_text.png",
@@ -38,6 +39,7 @@ EXTRA = {
         "size": (2481, 3509),
         "target_h": 34,
         "threshold": 0.0,
+        "post": {"gamma": 1.2, "blur": 0.30, "gain": 0.92},
     },
     "7": {
         "strip": "xu2011_8377974_text.png",
@@ -47,6 +49,7 @@ EXTRA = {
         "size": (2481, 3509),
         "target_h": 34,
         "threshold": 0.0,
+        "post": {"gamma": 1.2, "blur": 0.30, "gain": 0.92},
     },
     "8": {
         "strip": "xu2011_8377974_text.png",
@@ -56,6 +59,7 @@ EXTRA = {
         "size": (2481, 3509),
         "target_h": 34,
         "threshold": 0.0,
+        "post": {"gamma": 1.2, "blur": 0.30, "gain": 0.92},
     },
 }
 
@@ -102,10 +106,31 @@ def normalized_extra_glyph(ch, info):
     t = float(info["threshold"])
     if t > 0:
         z = np.clip((z - t) / (1.0 - t), 0.0, 1.0)
-    z[z < 0.05] = 0.0
+    # 按底图数字的扫描软边与墨量校准新提取的 1/3/7/8。
+    post = info.get("post") or {}
+    gamma = float(post.get("gamma", 1.0))
+    if gamma != 1.0:
+        z = np.power(np.clip(z, 0.0, 1.0), gamma)
+    blur = float(post.get("blur", 0.0))
+    if blur > 0:
+        z = np.array(
+            Image.fromarray(np.uint8(np.clip(z * 255.0, 0, 255))).filter(
+                ImageFilter.GaussianBlur(blur)
+            )
+        ).astype(np.float32) / 255.0
+    gain = float(post.get("gain", 1.0))
+    if gain != 1.0:
+        z = np.clip(z * gain, 0.0, 1.0)
+    z[z < 0.03] = 0.0
     ys, xs = np.where(z > 0.05)
     z = z[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    return z, {"source_w": w, "source_h": h, "target_w": target_w, "target_h": target_h}
+    return z, {
+        "source_w": w,
+        "source_h": h,
+        "target_w": target_w,
+        "target_h": target_h,
+        "post": post,
+    }
 
 
 def main():
@@ -139,15 +164,17 @@ def main():
         save_mask("star" if ch == "*" else ch, a)
 
     missing = []
-    adv = {"*": 11.0, "Z": 28.0, "C": 24.5, " ": 9.0}
-    # 非数字（字母/星号/空格）沿用底图字位；数字区由 render_glyph_line 按
-    # 各字形可见墨迹宽度 + 统一 digit_gap 排布，保证 0-9 任意混排时间隔一致。
+    # 空格步进校准：让 7 位数字 + 两位空格的 9 字格整体右端
+    # 对齐底图里 ZC* 的原始位置（右侧 Z 可见左边界 x=699）。
+    adv = {"*": 11.0, "Z": 28.0, "C": 24.5, " ": 8.0}
+    # 非数字（字母/星号/空格）沿用底图字位；数字区按底图固定字格居中，
+    # 不使用统一墨迹间隙，保持原票面的字格节奏。
     for d in "0123456789":
         adv[d] = 21.2
-    tops = {"*": 4, "Z": 0, "C": 0, "0": 1, "2": 1, "4": 1, "5": 0, "6": 1, "9": 0}
-    for ch in EXTRA:
-        # 新字形按底边对齐到 35px 行高。
-        tops[ch] = 35 - alphas[ch].shape[0]
+    tops = {"*": 4, "Z": 0, "C": 0}
+    for d in "0123456789":
+        # 行高 35、字格底边 34：h34→top 0，h33→top 1，使数字与 Z/C 底端对齐。
+        tops[d] = 34 - alphas[d].shape[0]
     files = {"*": "star.png", "Z": "Z.png", "C": "C.png"}
     for d in "0123456789":
         files[d] = d + ".png"
@@ -157,9 +184,8 @@ def main():
         "tops": tops,
         "files": files,
         "missing_digits": missing,
-        "digit_gap": 2.0,
-        "visible_alpha": 0.48,
-        "note": "许瑞表2011版左上小字；底图提取 0/2/4/5/6/9 及字母星号，1 取自 11552855、3/7/8 取自 09_8377974，数字0-9已补齐；数字按可见墨迹框+统一间隔排版",
+        "digit_cell": 21.2,
+        "note": "许瑞表2011版左上小字；底图提取 0/2/4/5/6/9 及字母星号，1 取自 11552855、3/7/8 取自 09_8377974，数字0-9已补齐；数字按底图固定字格居中排版",
     }
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as fh:
         json.dump(metrics, fh, ensure_ascii=False, indent=2)
@@ -179,6 +205,7 @@ def main():
             "target_width": extra_meta[ch]["target_w"],
             "target_height": extra_meta[ch]["target_h"],
             "threshold": info["threshold"],
+            "post": extra_meta[ch].get("post", {}),
             "source_glyph_size": [extra_meta[ch]["source_w"], extra_meta[ch]["source_h"]],
         }
     prov = {

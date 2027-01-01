@@ -330,8 +330,7 @@ def render_glyph_line(text, glyph_dir):
     tops = meta.get("tops", {})
     files = meta.get("files", {})
     line_h = int(meta.get("line_h", 1))
-    digit_gap = float(meta.get("digit_gap", 2.0))
-    visible_alpha = float(meta.get("visible_alpha", 0.38))
+    digit_cell = float(meta.get("digit_cell", 21.2))
     items = []
     missing = []
     x = 0.0
@@ -352,29 +351,15 @@ def render_glyph_line(text, glyph_dir):
             i += 1
             continue
         if ch.isdigit():
-            # 数字按可见墨迹框排布：不同宽度的数字之间保持同一个可见间隙，
-            # 不能简单沿用固定字距，否则窄的 1/3/7/8 会留下明显大空隙。
-            j = i
-            while j < len(text) and text[j].isdigit():
-                j += 1
-            for d in text[i:j]:
-                g = glyph(d)
-                if g is None:
-                    continue
-                cols = np.where(g.max(axis=0) >= 255.0 * visible_alpha)[0]
-                if len(cols) == 0:
-                    raise RuntimeError("位图字形没有可见墨迹：%s" % d)
-                hl = int(cols[0])
-                hr = int(cols[-1])
-                visible_w = hr + 1 - hl
-                # 边界列保留足够的墨迹覆盖度，框外低透明度毛边清零，
-                # 这样成品阈值下每个数字的可见左右边界都由同一规则决定。
-                g[:, :hl] = 0.0
-                g[:, hr + 1:] = 0.0
-                px = int(round(x - hl))
-                items.append((px, int(tops.get(d, 0)), g))
-                x = float(px + hl + visible_w + digit_gap)
-            i = j
+            g = glyph(ch)
+            if g is not None:
+                # 原票面数字使用固定字格；窄数字在字格内居中，
+                # 保留原图中 1/3/7/8 两侧应有的自然留白和字距节奏。
+                cell = float(adv.get(ch, digit_cell))
+                px = int(round(x + (cell - g.shape[1]) / 2.0))
+                items.append((px, int(tops.get(ch, 0)), g))
+                x += cell
+            i += 1
             continue
         g = glyph(ch)
         if g is not None:
