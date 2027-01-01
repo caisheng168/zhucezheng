@@ -140,17 +140,14 @@ def main():
 
     missing = []
     adv = {"*": 11.0, "Z": 28.0, "C": 24.5, " ": 9.0}
-    # 数字按票面 21~22px 的中心距；统一用 21.2，避免个别数字导致不均匀。
+    # 非数字（字母/星号/空格）沿用底图字位；数字区由 render_glyph_line 按
+    # 各字形可见墨迹宽度 + 统一 digit_gap 排布，保证 0-9 任意混排时间隔一致。
     for d in "0123456789":
         adv[d] = 21.2
     tops = {"*": 4, "Z": 0, "C": 0, "0": 1, "2": 1, "4": 1, "5": 0, "6": 1, "9": 0}
     for ch in EXTRA:
         # 新字形按底边对齐到 35px 行高。
         tops[ch] = 35 - alphas[ch].shape[0]
-    # 数字1较窄，在 21.2px 的字格内居中；3/7/8 也按字格居中，避免字距忽左忽右。
-    offsets = {}
-    for ch in EXTRA:
-        offsets[ch] = max(0.0, (adv[ch] - alphas[ch].shape[1]) / 2.0)
     files = {"*": "star.png", "Z": "Z.png", "C": "C.png"}
     for d in "0123456789":
         files[d] = d + ".png"
@@ -158,10 +155,11 @@ def main():
         "line_h": 35,
         "advances": adv,
         "tops": tops,
-        "offsets": offsets,
         "files": files,
         "missing_digits": missing,
-        "note": "许瑞表2011版左上小字；底图提取 0/2/4/5/6/9 及字母星号，1 取自 16_10259600、3/7/8 取自 09_8377974，数字0-9已补齐",
+        "digit_gap": 2.0,
+        "visible_alpha": 0.48,
+        "note": "许瑞表2011版左上小字；底图提取 0/2/4/5/6/9 及字母星号，1 取自 16_10259600、3/7/8 取自 09_8377974，数字0-9已补齐；数字按可见墨迹框+统一间隔排版",
     }
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as fh:
         json.dump(metrics, fh, ensure_ascii=False, indent=2)

@@ -328,25 +328,59 @@ def render_glyph_line(text, glyph_dir):
         meta = json.load(fh)
     adv = meta["advances"]
     tops = meta.get("tops", {})
-    offsets = meta.get("offsets", {})
     files = meta.get("files", {})
     line_h = int(meta.get("line_h", 1))
+    digit_gap = float(meta.get("digit_gap", 2.0))
+    visible_alpha = float(meta.get("visible_alpha", 0.38))
     items = []
     missing = []
     x = 0.0
-    for ch in text:
-        if ch == " ":
-            x += float(adv[" "])
-            continue
+
+    def glyph(ch):
         fname = files.get(ch) or ("star.png" if ch == "*" else ch + ".png")
         p = os.path.join(glyph_dir, fname)
         if ch not in adv or not os.path.exists(p):
             missing.append(ch)
+            return None
+        return np.array(Image.open(p).convert("L")).astype(np.float32)
+
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch == " ":
+            x += float(adv[" "])
+            i += 1
             continue
-        g = np.array(Image.open(p).convert("L")).astype(np.float32)
-        top = int(tops.get(ch, 0))
-        items.append((int(round(x + float(offsets.get(ch, 0.0)))), top, g))
-        x += float(adv[ch])
+        if ch.isdigit():
+            # 数字按可见墨迹框排布：不同宽度的数字之间保持同一个可见间隙，
+            # 不能简单沿用固定字距，否则窄的 1/3/7/8 会留下明显大空隙。
+            j = i
+            while j < len(text) and text[j].isdigit():
+                j += 1
+            for d in text[i:j]:
+                g = glyph(d)
+                if g is None:
+                    continue
+                cols = np.where(g.max(axis=0) >= 255.0 * visible_alpha)[0]
+                if len(cols) == 0:
+                    raise RuntimeError("位图字形没有可见墨迹：%s" % d)
+                hl = int(cols[0])
+                hr = int(cols[-1])
+                visible_w = hr + 1 - hl
+                # 边界列保留足够的墨迹覆盖度，框外低透明度毛边清零，
+                # 这样成品阈值下每个数字的可见左右边界都由同一规则决定。
+                g[:, :hl] = 0.0
+                g[:, hr + 1:] = 0.0
+                px = int(round(x - hl))
+                items.append((px, int(tops.get(d, 0)), g))
+                x = float(px + hl + visible_w + digit_gap)
+            i = j
+            continue
+        g = glyph(ch)
+        if g is not None:
+            items.append((int(round(x)), int(tops.get(ch, 0)), g))
+            x += float(adv[ch])
+        i += 1
     if missing:
         raise RuntimeError("位图字形缺失（%s）：%s；请补参考图后重新提取" % (glyph_dir, "".join(sorted(set(missing)))))
     if not items:
