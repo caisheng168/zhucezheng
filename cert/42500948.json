@@ -1,5 +1,6 @@
 {
- "_comment": "固定模板 · 只改内容 · 输出恒为 assets/cert/out_v3.jpg",
+ "_comment": "完整(full)注册证版式配置：申长雨签发，当前 V5/V5.1/V6 共用，V7 署名变化尚未单独拆分配置。底图固定，默认输出 assets/cert/out_v3.jpg；实际出图由 cert_from_regno.py 传入 JSON 数据并覆盖输出路径。软件化备注：字段坐标/字体已标定，版本差异需补版本级配置。",
+ "generation_scope": "full",
  "template": "assets/cert/template.jpg",
  "output": "assets/cert/out_v3.jpg",
  "quality": 90,

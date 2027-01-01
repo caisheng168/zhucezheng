@@ -79,3 +79,13 @@
 | V7 | 陈福利署名版（版式未变） | 2026-09-30 起至今 | 按签名口径归一，版式沿用 V6 |
 
 > 日期口径说明：索引匹配用证书**签名/下证时间**；`date_note` 中同时记录了原始考证资料里的“带签名证书注册日期（约）”。具体差异与证据见 `E:\BaiduSyncdisk\新建文件夹\商标注册证签发局长\商标注册证签发局长沿革_整理.md` 与 `source_doc`。
+
+## 3. 软件化检查
+
+```bash
+python tools\cert_status.py            # 查看已配/待补配置、版本覆盖和管线缺口
+python tools\cert_status.py --json     # 给未来 API/界面使用
+python tools\cert_status.py --strict   # 配置结构或管线脚本存在硬错误时返回非 0
+```
+
+配置文件可用 `tools/cert_config.py` 的 `validate_config_file(path)` 做静态预检。`cert/xu_ruibiao_2011.json` 的 `generation_scope=partial` 仅允许作为专用管线中间步骤，通用入口会明确拦截。完整架构说明见 `docs/CERT_SOFTWARE_FRAMEWORK.md`。

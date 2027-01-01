@@ -12,6 +12,15 @@ cert_gen.py —— 证照模板改字引擎（配置驱动版，2024-11 定稿�
 用法
   python tools/cert_gen.py --config cert/42500948.json
   python tools/cert_gen.py --config cert/42500948.json --out custom.jpg --probe
+
+软件化接口备注
+  - 主函数 ``build(cfg, out_path=None, probe=False)`` 可被服务层/专用管线直接调用，
+    不依赖命令行；它只负责按配置渲染，不负责网络抓取或模板选择。
+  - 当前字段类型由 ``SUPPORTED_FIELD_TYPES``（见 cert_config.py）登记，新增分支时
+    需同步更新该清单和 docs/CERT_SOFTWARE_FRAMEWORK.md。
+  - 字体默认路径指向 C:\\Windows\\Fonts（见 FONTS），发行软件时应改为资源包/可配置目录。
+  - 配置若声明 ``generation_scope=partial``，通用入口会在调用前拦截；专用管线可作为
+    中间渲染步骤显式调用，但不能当成完整证书直接交付。
 """
 import argparse
 import json

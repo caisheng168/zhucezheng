@@ -13,6 +13,17 @@ cert_from_regno.py —— 给注册号，自动反查要素并填入固定模板
   3. 小字日期按三档规则推算（2022-2024 用 printDate；≤2021 用注册日+21；≥2025 用 printDate-1）
   4. 图样 imageUrl 从 getFdfsUrl 前缀拼出来下载
   5. 按文件下证时间（printDate）从模板库自动选模板出图
+
+软件化备注
+  - 这是当前唯一正式入口；模板选择统一走 ``cert_templates.resolve_format``，不要
+    在界面或新脚本里复制日期判断逻辑。
+  - ``NODE``、``EDGE_EXE``、``EDGE_PROF`` 是当前机器的硬编码路径，软件发布前需抽成
+    配置/环境变量适配器；云抓取还依赖 Windows Edge + CDP 与 Node 22+。
+  - ``--json`` 离线路径可绕开网络；服务层应优先调用内部函数而不是解析 stdout。
+  - 7 区域许瑞表 V2 样本仍由 tools/replace_xu2011_*.py 专用管线完成，本入口按
+    ``generation_scope=partial`` 明确拦截，不要把旧底图当成完整证书输出。
+  - 结构化状态与缺口清单见 ``tools/cert_status.py --json`` 和
+    docs/CERT_SOFTWARE_FRAMEWORK.md。
 """
 import argparse
 import sys as _sys

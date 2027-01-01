@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "updated": "2027-01-02",
+  "_comment": "专用/通用出图管线注册表（软件化框架）。本表只登记现有能力与缺口，不代表自动执行器已具备；status=prototype 的条目含写死的样本号或本机路径，status=available 的条目可直接由 cert_from_regno.py / cert_gen.py 调用。",
+  "pipelines": [
+    {
+      "id": "shen_changyu_registration",
+      "name": "申长雨注册证（V5/V6 共用现有配置）",
+      "doc_type": "registration",
+      "version_ids": ["V5", "V5.1", "V6"],
+      "config": "cert/42500948.json",
+      "generation_scope": "full",
+      "status": "available",
+      "parameterized": true,
+      "entrypoint": "tools/cert_from_regno.py",
+      "steps": [
+        {
+          "id": "render",
+          "kind": "generic_config",
+          "script": "tools/cert_gen.py",
+          "note": "由 cert_from_regno.py 准备 data 后调用；字体重绘与条码/二维码重画在同一渲染器内完成。"
+        }
+      ],
+      "gaps": [
+        "V5/V5.1/V6/V7 目前共用一份模板配置，软件化前应按版本拆分或增加版本覆盖配置",
+        "云端数据抓取仍依赖 Windows Edge + CDP 与本机 Node 路径"
+      ]
+    },
+    {
+      "id": "shen_changyu_renewal",
+      "name": "申长雨续展证明",
+      "doc_type": "renewal",
+      "version_ids": [],
+      "config": "cert/ext_template.json",
+      "generation_scope": "full",
+      "status": "available",
+      "parameterized": true,
+      "entrypoint": "tools/cert_from_regno.py",
+      "steps": [
+        {
+          "id": "render",
+          "kind": "generic_config",
+          "script": "tools/cert_gen.py",
+          "note": "由 cert_from_regno.py 按续展记录准备 data。"
+        }
+      ],
+      "gaps": [
+        "续展证明尚无 versions 维度，2019-04-01 之后只登记了一个签发人模板周期"
+      ]
+    },
+    {
+      "id": "xu_ruibiao_2011_v2_preview_4570381",
+      "name": "许瑞表 V2 旧版全区域预览（4570381 样本）",
+      "doc_type": "registration",
+      "version_ids": ["V2"],
+      "config": "cert/xu_ruibiao_2011.json",
+      "generation_scope": "partial",
+      "status": "prototype",
+      "parameterized": false,
+      "entrypoint": null,
+      "sample": {
+        "reg_no": "4570381",
+        "print_date": "2011-06-21",
+        "base": "assets/cert/xu_ruibiao_2011/template.png",
+        "final_output": "assets/cert/out_xu2011_validity4570381.png"
+      },
+      "steps": [
+        {
+          "id": "region12",
+          "kind": "generic_config",
+          "script": "tools/cert_gen.py",
+          "note": "用 reg_no=cert_no=4570381 的数据生成 out_xu2011_area2_test.png；该参数化步骤尚未封装为独立 CLI。"
+        },
+        {
+          "id": "logo",
+          "kind": "python_script",
+          "script": "tools/replace_xu2011_logo.py",
+          "note": "赖茅 LOGO 替换；依赖 4570381 参考票面裁图。"
+        },
+        {
+          "id": "goods",
+          "kind": "python_script",
+          "script": "tools/replace_xu2011_goods.py",
+          "note": "核定使用商品（第33类）；标题位图与类号数字槽位固定。"
+        },
+        {
+          "id": "registrant",
+          "kind": "python_script",
+          "script": "tools/replace_xu2011_registrant.py",
+          "note": "注册人名称替换并保留打印质感。"
+        },
+        {
+          "id": "address",
+          "kind": "python_script",
+          "script": "tools/replace_xu2011_address.py",
+          "note": "注册地址替换并固定左边界。"
+        },
+        {
+          "id": "validity",
+          "kind": "python_script",
+          "script": "tools/replace_xu2011_validity.py",
+          "note": "注册有效期限替换，保护签名顶端和红章。"
+        }
+      ],
+      "gaps": [
+        "七个区域目前是 4570381 专用脚本/样本链路，数据值、坐标和外部参考图路径写死",
+        "第一步 region12 需要手工准备 4570381 临时 data，尚未封装为一键 pipeline runner",
+        "依赖外部参考票面 E:\\BaiduSyncdisk\\... 与高清字形源，软件发布时应改为可配置资源包",
+        "尚未接入通用入口 cert_from_regno.py（因 generation_scope=partial 被拦截）"
+      ]
+    }
+  ]
+}

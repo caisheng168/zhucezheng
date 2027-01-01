@@ -1,5 +1,6 @@
 {
   "schema": 2,
+  "_comment": "模板/版式注册表：signers 按签发人+日期匹配，versions 按注册证版式+日期匹配；配置优先级见 tools/cert_templates.py resolve_format。当前只有申长雨注册证/续展为 full 配置，许瑞表 V2 为 partial 专用预览；实时缺口与检查结果运行 python tools/cert_status.py，架构说明见 docs/CERT_SOFTWARE_FRAMEWORK.md。",
   "updated": "2027-01-02",
   "source_doc": "E:\\BaiduSyncdisk\\1抖音经销商原版资料\\赖茅\\商标注册证\\商标注册证版本变化_整理.md",
   "evidence_root": "E:\\BaiduSyncdisk\\新建文件夹\\商标注册证签发局长\\许瑞表商标注册证",

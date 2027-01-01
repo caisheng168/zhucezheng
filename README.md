@@ -69,6 +69,25 @@ python tools\cert_from_regno.py 63724439 --logo-scale 1.5
 
 模板选择不需要传参数：脚本读取 `cert/templates/index.json`，按文件下证时间 `printDate` 同时匹配签发人（`signers`）与注册证版式版本（`versions`，已登记 V0 至 V7）；版式配置优先取 `versions[].config`，其次取 `signers[].version_configs[版本id]`，最后才回退 `signers[].config`。新增模板时填写对应日期区间与配置路径即可，字段说明见 [cert/templates/README.md](cert/templates/README.md)。注册证出图日志会打印命中的签发人、版式版本及配置来源（`[模板] ...` / `[版本] Vx ...` / `[版式] ...`）；缺少匹配版式配置会报错，不会回退到其他版式。当前只有许瑞表 V2 专用预览配置 `cert/xu_ruibiao_2011.json`（`generation_scope=partial`，仅覆盖左上/右上字段，由 `tools/replace_xu2011_*.py` 补全其余区域），直接走通用入口时会明确提示“仅覆盖部分区域”并停止，避免输出残留底版旧字段的图。
 
+## 软件化准备
+
+仓库已搭好软件化的基础框架，当前能力/缺口可以一条命令检查：
+
+```bash
+python tools\cert_status.py            # 人类可读状态矩阵
+python tools\cert_status.py --json     # 供未来 API/界面读取的 JSON
+python tools\cert_status.py --strict   # 配置/管线脚本存在硬错误时返回非 0
+```
+
+- 架构与分层说明：[docs/CERT_SOFTWARE_FRAMEWORK.md](docs/CERT_SOFTWARE_FRAMEWORK.md)
+- 模板/版式日期注册表：[cert/templates/README.md](cert/templates/README.md)
+- 专用管线登记与缺口：[cert/pipelines/README.md](cert/pipelines/README.md)
+- 配置静态预检：`tools/cert_config.py`（`validate_config_file` / `summarize_configs`）
+- 管线注册表：`cert/pipelines/index.json`（记录 available/prototype 管线、步骤与 gaps）
+
+当前已具备：配置驱动渲染引擎、模板/版式日期匹配、配置预检、单号 CLI、申长雨注册证与续展完整配置、许瑞表 V2 七区域样本原型。
+仍为空/待产品化：历史签发人及多数版式配置、许瑞表通用参数化管线、一键专用管线执行器、自动 QA 门禁、批量队列、HTTP API、桌面界面与发行打包。
+
 ## 工作原理
 
 ```
@@ -103,6 +122,9 @@ tools/
   cert_gen.py           渲染引擎（配置驱动，读 JSON 画图）
   cert_from_regno.py    ★ 主入口：查号 → 取要素 → 出图
   cert_templates.py     模板 / 版式版本索引解析与日期匹配
+  cert_config.py        版式配置静态预检（软件化基础层）
+  cert_status.py        只读能力状态检查（文本 / --json）
+  replace_xu2011_*.py   许瑞表 V2 七区域专用原型脚本（4570381 样本）
   cdp_probe.js          旧库抓取（CDP 驱动 Edge，过瑞数 WAF）
   cdp_pub.js            新门户枚举（同上）
   extract_code_glyphs.py   从参考票面提取左上 TMZC 小字 + 星号位图字形
@@ -115,6 +137,8 @@ cert/
   42500948.json         注册证版式配置（字段坐标、字体、字号）
   ext_template.json     续展证明版式配置
   templates/index.json  签发人模板索引 + 注册证版式版本索引（V0~V7）
+  pipelines/index.json  专用/通用出图管线登记（步骤、状态、缺口）
+  pipelines/README.md   管线 schema 与软件化用法
   SKILL.md              方法论（坐标怎么量、字重怎么标定）
   REQUEST_TEMPLATE.md   需求模板（要用户提供什么）
 

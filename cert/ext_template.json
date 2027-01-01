@@ -1,5 +1,6 @@
 {
-  "_comment": "商标续展注册证明 · 版式（模板有效期 2019-04-01 ~ 2026-11-01）",
+  "_comment": "完整(full)商标续展注册证明版式配置：模板有效期 2019-04-01 ~ 2026-11-01，当前仅申长雨续展。续展尚未建立 versions 维度；实际数据由 cert_from_regno.py 传入，默认输出 assets/cert/ext/out_ext.jpg。",
+  "generation_scope": "full",
   "template": "assets/cert/ext/template.jpg",
   "output": "assets/cert/ext/out_ext.jpg",
   "quality": 92,

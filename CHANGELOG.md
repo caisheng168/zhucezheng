@@ -2,6 +2,19 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 软件化框架与能力清单（备注/配置预检/管线注册/状态面板）
+
+### 新增框架模块
+- `tools/cert_config.py`：版式配置静态预检，检查 `template` 底图、`fields`、字段类型（与 `cert_gen.py` 支持的 7 类同步）、`glyph_line.glyph_dir`、必填参数及 `generation_scope`（`full`/`partial`）。`summarize_configs(paths=...)` 支持只校验索引/管线引用的配置，避免把 `license.json`、`napcat.json` 或临时抓取 JSON 误报为模板错误。
+- `tools/cert_status.py`：只读能力状态检查器；`collect_status()` 返回纯 JSON 结构，CLI 支持文本、`--json`、`--strict`（存在无效配置/缺失管线脚本时返回非 0）。汇总 3 个版式配置（2 full + 1 partial，全部通过预检）、8 条签发人登记（3 条有可用挂载）、10 个版式（1 个通过许瑞表×V2 专用配置覆盖）、3 条管线（2 available + 1 prototype）以及软件层 ready/partial/empty 状态。
+- `cert/pipelines/index.json` + `README.md`：正式登记通用管线和专用原型管线，列出 4570381 的七区域步骤、现有脚本、参数化状态和缺口；软件化执行器后续直接读取该表。
+
+### 备注与文档
+- 新增 `docs/CERT_SOFTWARE_FRAMEWORK.md`：分层架构（应用层/编排层/模板与渲染层/资产与质量层）、现有模块、已有什么/还是空的清单、可复用资产与建议落地顺序。
+- `cert/42500948.json`、`cert/ext_template.json` 明确补 `generation_scope: full` 与新版 `_comment`（版本适用范围、当前共用情况、待拆分配置）；`cert/xu_ruibiao_2011.json` 仍为 `partial`，通用入口保持拦截。
+- `README.md` 增加“软件化准备”章节与目录项；`cert/templates/README.md` 增加状态检查命令说明；`tools/cert_gen.py`、`tools/cert_from_regno.py` 顶部补软件化接口/本机路径依赖/专用管线边界备注。
+- 明确仍为空：历史签发人配置、多数注册证版式配置、V5/V5.1/V6/V7 版本拆分、续展版本维度、许瑞表通用参数化管线、专用管线执行器、自动 QA 门禁、批量队列/API/桌面 UI/打包；不改变现有出图逻辑与结果。
+
 ## 2027-01-02 — 许瑞表 V2 全区域预览收尾、打印质感与证书时间自动匹配
 
 ### 模板按证书时间匹配
