@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2027-01-02",
-  "_comment": "专用/通用出图管线注册表（软件化框架）。本表只登记现有能力与缺口，不代表自动执行器已具备；status=prototype 的条目含写死的样本号或本机路径，status=available 的条目可直接由 cert_from_regno.py / cert_gen.py 调用。",
+  "_comment": "专用/通用出图管线注册表（软件化框架）。本表只登记现有能力与缺口，不代表自动执行器已具备；status=prototype 的条目含写死的样本号或本机路径，status=available 的条目可直接由 cert_from_regno.py / cert_gen.py 调用，status=placeholder 的条目仅占位、无配置且不参与出图。",
   "pipelines": [
     {
       "id": "shen_changyu_registration",
@@ -30,7 +30,7 @@
       "id": "shen_changyu_renewal",
       "name": "申长雨续展证明",
       "doc_type": "renewal",
-      "version_ids": [],
+      "version_ids": ["renewal_v3"],
       "config": "cert/ext_template.json",
       "generation_scope": "full",
       "status": "available",
@@ -45,7 +45,7 @@
         }
       ],
       "gaps": [
-        "续展证明尚无 versions 维度，2019-04-01 之后只登记了一个签发人模板周期"
+        "续展第2版（2002-09-15~2019-03-31，旧版《核准续展注册证明》）尚未配置；第3版（2019-04-01 至今）目前只覆盖申长雨签发周期 2019-04-01~2026-11-01"
       ]
     },
     {
@@ -107,6 +107,21 @@
         "第一步 region12 需要手工准备 4570381 临时 data，尚未封装为一键 pipeline runner",
         "依赖外部参考票面 E:\\BaiduSyncdisk\\... 与高清字形源，软件发布时应改为可配置资源包",
         "尚未接入通用入口 cert_from_regno.py（因 generation_scope=partial 被拦截）"
+      ]
+    },
+    {
+      "id": "trademark_change_placeholder",
+      "name": "商标变更证明（占位，待补版式）",
+      "doc_type": "change",
+      "version_ids": [],
+      "config": null,
+      "generation_scope": null,
+      "status": "placeholder",
+      "parameterized": false,
+      "entrypoint": null,
+      "steps": [],
+      "gaps": [
+        "商标变更证明用于核准注册人名义、地址等变更；版式、适用日期、签发人、字段坐标、样例和配置尚未补充，当前仅占位，不参与日期自动匹配和出图"
       ]
     }
   ]

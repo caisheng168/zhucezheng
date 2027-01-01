@@ -1,20 +1,21 @@
 # 出图管线注册表（软件化过渡层）
 
-`index.json` 是软件化前的能力清单和/或管线描述，不是自动执行器。当前存在两类管线：
+`index.json` 是软件化前的能力清单和/或管线描述，不是自动执行器。当前存在三类条目：
 
 1. **通用配置管线**（`status: available`）：`cert_from_regno.py` → `cert_templates.resolve_format()` → `cert_gen.build()`。适合已登记的完整模板配置。
 2. **专用原型管线**（`status: prototype`）：许瑞表 V2 旧版（4570381 样本）由 `tools/replace_xu2011_*.py` 串联，`cert/xu_ruibiao_2011.json` 只覆盖区域一/二并标记 `generation_scope=partial`。
+3. **占位条目**（`status: placeholder`）：仅有文档类型与用途说明，无配置、无步骤，不参与出图；当前为`商标变更证明`（`doc_type=change`）。
 
 ## 字段约定
 
 | 字段 | 说明 |
 |---|---|
 | `id` | 管线唯一标识 |
-| `doc_type` | `registration` 或 `renewal` |
-| `version_ids` | 对应版式版本 ID（续展暂为空） |
-| `config` | 主配置路径；如果管线还有脚本步骤，步骤内另列 |
-| `generation_scope` | `full` 可直接走通用入口；`partial` 必须由专用管线补全 |
-| `status` | `available`（当前可自动调用）/ `prototype`（样本化未参数化）/ `planned`（预留） |
+| `doc_type` | `registration`、`renewal` 或 `change`（商标变更证明占位） |
+| `version_ids` | 对应版式版本 ID；续展第3版为 `renewal_v3`，占位条目为空 |
+| `config` | 主配置路径；如果管线还有脚本步骤，步骤内另列；占位条目为 `null` |
+| `generation_scope` | `full` 可直接走通用入口；`partial` 必须由专用管线补全；占位条目为 `null` |
+| `status` | `available`（当前可自动调用）/ `prototype`（样本化未参数化）/ `placeholder`（仅占位）/ `planned`（预留） |
 | `parameterized` | 是否已能接收任意注册号/日期并自动选择输入 |
 | `entrypoint` | 可执行入口；原型没有入口时为 `null` |
 | `steps` | 步骤清单；`kind` 目前为 `generic_config` 或 `python_script` |

@@ -304,8 +304,24 @@ def gen_renewal(regno, xz, reg_rec, out, quiet=False):
     print_d = _parse_date(xz.get("printDate"))
     if not print_d:
         raise RuntimeError("续展记录缺少 printDate（下证时间），无法匹配模板")
-    tpl = resolve_template("renewal", print_d)
+    # 续展证明同样按 printDate 同时匹配签发人与版式版本（第2版/第3版）；
+    # 缺配置时明确报错，不能靠签发人默认配置跨版本误套。
+    resolved = resolve_format("renewal", print_d)
+    tpl = resolved["signer"]
+    ver_tpl = resolved["version"]
     _say("[模板] %s（下证 %s）" % (tpl["name"], print_d.isoformat()))
+    if ver_tpl:
+        _say("[版本] %s %s" % (ver_tpl["id"], ver_tpl["name"]))
+    if not resolved.get("config"):
+        raise TemplateError(
+            "下证日期 %s 匹配到续展签发人 %s、版式 %s，但该组合的版式配置尚未添加；"
+            "请补充对应版本的版式配置或专用生成管线，不能回退套用其他版本。"
+            % (print_d.isoformat(), tpl["name"], ver_tpl["id"] if ver_tpl else "-")
+        )
+    _say("[版式] %s ← %s（来源 %s）" % (
+        ver_tpl["id"] if ver_tpl else tpl["id"],
+        resolved["config"], resolved["config_source"],
+    ))
     end_d = _parse_date(xz.get("endDate") or xz.get("extenEndDate"))
     if not end_d:
         raise RuntimeError("续展记录缺少 endDate，无法生成")
@@ -315,7 +331,16 @@ def gen_renewal(regno, xz, reg_rec, out, quiet=False):
     code_text = "*TMXZ%sXZHZ01*" % app_num
 
     d = 18 if len(str(cls)) >= 2 else 0
-    cfg = load_config(tpl)
+    cfg_entry = dict(tpl)
+    cfg_entry["config"] = resolved["config"]
+    cfg = load_config(cfg_entry)
+    if cfg.get("generation_scope", "full") != "full":
+        raise TemplateError(
+            "续展版式 %s（%s）按日期匹配到 %s，但配置标记为 generation_scope=%s，"
+            "仅覆盖部分区域；请先补齐其他区域配置。"
+            % (ver_tpl["id"] if ver_tpl else tpl["id"], tpl["name"],
+               resolved["config"], cfg.get("generation_scope"))
+        )
     cfg["data"].update({
         "pdf417": barcode,
         "code_text": code_text,

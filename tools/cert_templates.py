@@ -3,9 +3,10 @@
 
 匹配维度：
 - ``signers``：签发表/签发人模板（姓名、印章、签名周期）；
-- ``versions``：注册证版式沿革（决定条码、版面、字段名等格式）。
+- ``versions``：注册证与续展证明版式沿革（决定条码、版面、字段名等格式）；
+- ``placeholders``：尚未补齐版式/日期的文档类型占位（如商标变更证明），不参与日期匹配。
 
-真正出图时使用 :func:`resolve_format`：先按 printDate 分别匹配签发人与版式，
+真正出图时使用 :func:`resolve_format`：先按 printDate 分别匹配签发人与版式版本，
 再按“版式公共配置 → 签发人×版式专用配置 → 签发人默认配置”的优先级选出配置文件。
 这样旧签发周期内的 V3 日期不会误套 V2 旧版式，也不会因只登记了签发人而不校验版本。
 """
@@ -15,7 +16,7 @@ import os
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX_PATH = os.path.join(BASE, "cert", "templates", "index.json")
-DOC_LABELS = {"registration": "注册证", "renewal": "续展证明"}
+DOC_LABELS = {"registration": "注册证", "renewal": "续展证明", "change": "商标变更证明"}
 
 
 class TemplateError(RuntimeError):
@@ -149,7 +150,7 @@ def resolve_template(doc_type, issue_date, index_path=None):
 
 
 def load_versions(path=None):
-    """读取证书版式版本索引（registration 版本的 dates 区间）。"""
+    """读取证书版式版本索引（registration / renewal 的日期区间）。"""
     path = path or INDEX_PATH
     raw = _load_raw(path)
     if not isinstance(raw, dict):
@@ -203,6 +204,46 @@ def load_versions(path=None):
     return versions
 
 
+def load_placeholders(path=None):
+    """读取尚未补齐日期/版式的文档类型占位项。
+
+    这些条目只用于状态面板和后续模板准备清单，不进入 ``signers`` / ``versions``，
+    因此不会参与日期匹配，也不会被误当成可出图配置。
+    """
+    path = path or INDEX_PATH
+    raw = _load_raw(path)
+    if not isinstance(raw, dict):
+        return []
+    items = raw.get("placeholders") or []
+    if not isinstance(items, list):
+        raise TemplateError("模板索引的 placeholders 必须是 JSON 数组：%s" % path)
+    result = []
+    seen = set()
+    for i, item in enumerate(items):
+        if not isinstance(item, dict):
+            raise TemplateError("占位模板第 %d 项不是对象" % (i + 1))
+        pid = str(item.get("id") or "").strip()
+        name = str(item.get("name") or "").strip()
+        doc_type = str(item.get("doc_type") or "").strip()
+        if not (pid and name and doc_type):
+            raise TemplateError("占位模板第 %d 项缺少 id/name/doc_type" % (i + 1))
+        if pid in seen:
+            raise TemplateError("占位模板中 id 重复：%s" % pid)
+        seen.add(pid)
+        raw_config = item.get("config")
+        result.append({
+            "id": pid,
+            "name": name,
+            "doc_type": doc_type,
+            "purpose": str(item.get("purpose") or "").strip(),
+            "status": str(item.get("status") or "placeholder").strip(),
+            "config": str(raw_config).strip() if raw_config else None,
+            "date_note": str(item.get("date_note") or "").strip(),
+            "evidence": str(item.get("evidence") or "").strip(),
+        })
+    return result
+
+
 def _available_version_text(versions, doc_type):
     matched = [v for v in versions if v["doc_type"] == doc_type]
     if not matched:
@@ -248,7 +289,7 @@ def resolve_format(doc_type, issue_date, index_path=None):
     返回值：
 
     - ``signer``：签发人模板原始条目（用于日志/元数据）；
-    - ``version``：注册证版式版本条目；续展没有版本维度时为 ``None``；
+    - ``version``：注册证/续展证明版式版本条目；索引没有对应版本维度时为 ``None``；
     - ``config``：最终采用的配置路径，可能为 ``None``（表示该日期组合待补）；
     - ``config_source``：配置来源，便于排查，取 ``version`` / ``signer_version`` /
       ``signer`` / ``missing`` 之一。
@@ -258,12 +299,13 @@ def resolve_format(doc_type, issue_date, index_path=None):
     2. ``signers[].version_configs[版本 id]``：签发人×版式专用配置；
     3. ``signers[].config``：签发人默认配置（向后兼容申长雨多版式复用一套模板）。
 
-    注册证如果匹配到版本但该组合没有配置，不要回退去套旧版式，直接返回
-    ``config=None`` 并由调用方报错；否则 2014-05 之后的 V3 日期会被误用 V2 版式。
+    如果匹配到版本但该组合没有配置，不要回退去套旧版式，直接返回
+    ``config=None`` 并由调用方报错；否则 2014-05 之后的 V3 注册证会被误用
+    V2 版式，或续展第3版会被误用旧版式。
     """
     signer = resolve_template(doc_type, issue_date, index_path)
     version = None
-    if doc_type == "registration":
+    if doc_type in ("registration", "renewal"):
         version = resolve_version(issue_date, doc_type, index_path)
 
     config = None

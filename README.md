@@ -67,7 +67,7 @@ python tools\cert_from_regno.py 63724439 --logo-scale 1.5
 
 退出码：`0` 成功，`2` 失败（stderr 里是 `ERROR: ...`）。
 
-模板选择不需要传参数：脚本读取 `cert/templates/index.json`，按文件下证时间 `printDate` 同时匹配签发人（`signers`）与注册证版式版本（`versions`，已登记 V0 至 V7）；版式配置优先取 `versions[].config`，其次取 `signers[].version_configs[版本id]`，最后才回退 `signers[].config`。新增模板时填写对应日期区间与配置路径即可，字段说明见 [cert/templates/README.md](cert/templates/README.md)。注册证出图日志会打印命中的签发人、版式版本及配置来源（`[模板] ...` / `[版本] Vx ...` / `[版式] ...`）；缺少匹配版式配置会报错，不会回退到其他版式。当前只有许瑞表 V2 专用预览配置 `cert/xu_ruibiao_2011.json`（`generation_scope=partial`，仅覆盖左上/右上字段，由 `tools/replace_xu2011_*.py` 补全其余区域），直接走通用入口时会明确提示“仅覆盖部分区域”并停止，避免输出残留底版旧字段的图。
+模板选择不需要传参数：脚本读取 `cert/templates/index.json`，按文件下证时间 `printDate` 同时匹配签发人（`signers`）与版式版本（`versions`，注册证已登记 V0 至 V7，续展证明已登记第 2 版/第 3 版）；版式配置优先取 `versions[].config`，其次取 `signers[].version_configs[版本id]`，最后才回退 `signers[].config`。商标变更证明目前仅在 `placeholders` 中占位，不参与日期匹配和出图。新增模板时填写对应日期区间与配置路径即可，字段说明见 [cert/templates/README.md](cert/templates/README.md)。注册证出图日志会打印命中的签发人、版式版本及配置来源（`[模板] ...` / `[版本] Vx ...` / `[版式] ...`）；缺少匹配版式配置会报错，不会回退到其他版式。当前只有许瑞表 V2 专用预览配置 `cert/xu_ruibiao_2011.json`（`generation_scope=partial`，仅覆盖左上/右上字段，由 `tools/replace_xu2011_*.py` 补全其余区域），直接走通用入口时会明确提示“仅覆盖部分区域”并停止，避免输出残留底版旧字段的图。
 
 ## 软件化准备
 

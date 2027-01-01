@@ -2,6 +2,42 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 新增“商标变更证明”模板占位
+
+### 变更内容
+- `cert/templates/index.json` 新增顶层 `placeholders` 数组，并登记 `trademark_change_certificate`：
+  - 名称：`商标变更证明`
+  - `doc_type`：`change`
+  - 用途：核准注册人名义、地址等变更
+  - 状态：`placeholder`，`config: null`，版式、适用日期、签发人、样例、字段坐标均待补。
+- 占位项与 `signers`/`versions` 隔离，**不参与日期自动匹配和出图**，避免在资料不全时被误当作可用模板。
+- `tools/cert_templates.py` 新增 `load_placeholders()` 读取与校验，`DOC_LABELS` 增加 `change → 商标变更证明`。
+- `tools/cert_status.py` 新增占位模板统计与展示（文本和 JSON 的 `placeholders`、`summary.placeholders_total`）。
+- `cert/pipelines/index.json` 新增 `trademark_change_placeholder`（`status: placeholder`）；同步更新 `cert/pipelines/README.md`、`cert/templates/README.md`、`README.md`、`docs/CERT_SOFTWARE_FRAMEWORK.md`。
+
+### 验证结果
+- `python -m py_compile tools/cert_templates.py tools/cert_status.py` 通过。
+- `python tools/cert_status.py --strict` 退出码 0，状态面板显示 1 个占位模板、4 条管线登记（2 available + 1 prototype + 1 placeholder）。
+- 现有注册证/续展的日期匹配与出图逻辑不受影响。
+
+## 2027-01-02 — 登记续展第2/3版并扩展日期自动匹配
+
+### 变更内容
+- `cert/templates/index.json` 的 `versions` 新增两个续展证明版式：
+  - `renewal_v2`：第2版旧版《核准续展注册证明》，2002-09-15 至 2019-03-31，落款“中华人民共和国国家工商行政管理总局商标局”印章，配置待补；
+  - `renewal_v3`：第3版新版《商标续展注册证明》，2019-04-01 至今，加盖“国家知识产权局商标审查业务章”，配置通过申长雨的 `version_configs[renewal_v3]` 关联到 `cert/ext_template.json`。
+- `tools/cert_templates.py`：`resolve_format()` 将版式版本匹配从仅 `registration` 扩展到 `registration` 与 `renewal`；续展按日期自动匹配第2/3版，缺配置时仍明确报错，不回退旧版式。
+- `tools/cert_from_regno.py`：续展入口 `gen_renewal()` 从仅匹配签发人改为调用 `resolve_format("renewal", printDate)`，日志输出命中的续展版式版本和配置来源，并校验 `generation_scope=full`。
+- `tools/cert_status.py`：状态输出文案从“注册证版式索引”改为“版式版本索引”，统计字段兼容注册证与续展。
+- `cert/pipelines/index.json`：申长雨续展登记 `version_ids: ["renewal_v3"]`，并补充第2版缺口说明。
+- 文档与备注同步：`cert/templates/README.md`、`README.md`、`docs/CERT_SOFTWARE_FRAMEWORK.md`、`cert/ext_template.json`。当前注册证有可用配置/挂载的签发人为许瑞表（V2 partial）和申长雨（full）；安青虎、李建昌、刘俊臣、陈福利（代）、陈福利待补。
+
+### 验证结果
+- 版式索引共 12 个版本：注册证 10 个、续展证明 2 个。
+- 续展第2版/第3版日期边界匹配正确：2019-03-31 命中 `renewal_v2`，2019-04-01 命中 `renewal_v3`，续展第3版可解析到 `cert/ext_template.json`。
+- 离线调用续展入口 `gen_renewal()` 实测：控制台输出 `[版本] renewal_v3 第3版 新版《商标续展注册证明》` 并成功出图；2018-12-31 与 2026-11-02 按预期明确报错。
+- `python -m py_compile tools/cert_templates.py tools/cert_status.py tools/cert_from_regno.py` 通过，`python tools/cert_status.py --strict` 退出码 0，现有出图结果不变。
+
 ## 2027-01-02 — 软件化框架与能力清单（备注/配置预检/管线注册/状态面板）
 
 ### 新增框架模块

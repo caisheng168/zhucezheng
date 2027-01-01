@@ -27,7 +27,7 @@ if TOOLS_DIR not in sys.path:
     sys.path.insert(0, TOOLS_DIR)
 
 from cert_config import SUPPORTED_FIELD_TYPES, summarize_configs, validate_config_file
-from cert_templates import INDEX_PATH, BASE, _load_raw, load_index, load_versions
+from cert_templates import INDEX_PATH, BASE, _load_raw, load_index, load_placeholders, load_versions
 
 PIPELINE_INDEX = os.path.join(BASE, "cert", "pipelines", "index.json")
 
@@ -80,6 +80,7 @@ def collect_status():
     """汇总模板、配置、管线与软件化缺口，返回纯 JSON 兼容字典。"""
     signer_entries = load_index(INDEX_PATH)
     version_entries = load_versions(INDEX_PATH)
+    placeholder_entries = load_placeholders(INDEX_PATH)
     pipe_info = _load_pipelines()
 
     # 只校验索引/管线真正引用到的版式配置，避免把 license.json、napcat.json、
@@ -90,6 +91,9 @@ def collect_status():
             refs.add(entry["config"])
         refs.update((entry.get("version_configs") or {}).values())
     for entry in version_entries:
+        if entry.get("config"):
+            refs.add(entry["config"])
+    for entry in placeholder_entries:
         if entry.get("config"):
             refs.add(entry["config"])
     for p in pipe_info["pipelines"]:
@@ -142,6 +146,19 @@ def collect_status():
                     "signer_name": signer["name"],
                     "config": mapped,
                 })
+
+    placeholders = []
+    for entry in placeholder_entries:
+        placeholders.append({
+            "id": entry["id"],
+            "name": entry["name"],
+            "doc_type": entry["doc_type"],
+            "purpose": entry.get("purpose", ""),
+            "status": entry.get("status", "placeholder"),
+            "config": _config_brief(entry.get("config"), cache) if entry.get("config") else None,
+            "date_note": entry.get("date_note", ""),
+            "evidence": entry.get("evidence", ""),
+        })
 
     pipelines = []
     for p in pipe_info["pipelines"]:
@@ -210,6 +227,7 @@ def collect_status():
             if s["config"]["exists"] or any(v["exists"] for v in s["version_configs"].values())
         ]),
         "versions_total": len(versions),
+        "placeholders_total": len(placeholders),
         # 版本覆盖包含两种挂法：版本公共 config，或签发人×版本 version_configs。
         "versions_with_config": len([
             v for v in versions
@@ -228,6 +246,7 @@ def collect_status():
         "configs": config_reports,
         "signers": signers,
         "versions": versions,
+        "placeholders": placeholders,
         "pipelines": {
             "exists": pipe_info["exists"],
             "path": pipe_info["path"],
@@ -257,16 +276,16 @@ def _print_text(st):
     for x in st["signers"]:
         cfg = x["config"]
         vcs = x["version_configs"]
+        parts = []
         if cfg["exists"]:
-            what = "config=%s(%s)" % (cfg["path"], cfg["scope"])
-        elif vcs:
-            what = "version_configs=" + ", ".join(
-                "%s→%s" % (vid, (v["path"] or "缺失")) for vid, v in vcs.items())
-        else:
-            what = "待补模板"
+            parts.append("config=%s(%s)" % (cfg["path"], cfg["scope"]))
+        if vcs:
+            parts.append("version_configs=" + ", ".join(
+                "%s→%s" % (vid, (v["path"] or "缺失")) for vid, v in vcs.items()))
+        what = "；".join(parts) if parts else "待补模板"
         end = x["effective_to"] or "至今"
         print("  %-10s %s ~ %s : %s" % (x["name"], x["effective_from"], end, what))
-    print("\n注册证版式索引（%d 个，有配置/专用挂载 %d 个）" % (
+    print("\n版式版本索引（%d 个，有配置/专用挂载 %d 个）" % (
         s["versions_total"], s["versions_with_config"]))
     for v in st["versions"]:
         cfg = v["config"]
@@ -276,6 +295,12 @@ def _print_text(st):
             if m["exists"]:
                 what += "；%s专用=%s(%s)" % (mapped["signer_name"], m["path"], m["scope"])
         print("  %-4s %s : %s" % (v["id"], v["name"], what))
+    if st.get("placeholders"):
+        print("\n占位模板（%d 个，尚未参与日期匹配）" % len(st["placeholders"]))
+        for p in st["placeholders"]:
+            print("  %-12s %s [%s] : %s" % (
+                p["id"], p["name"], p["doc_type"],
+                p.get("purpose") or "待补说明"))
     print("\n管线注册表：%s" % (st["pipelines"]["path"] or "不存在"))
     if st["pipelines"]["error"]:
         print("  ! %s" % st["pipelines"]["error"])
