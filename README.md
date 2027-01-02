@@ -82,6 +82,7 @@ python tools\cert_status.py --strict   # 配置/管线脚本存在硬错误时�
 - 架构与分层说明：[docs/CERT_SOFTWARE_FRAMEWORK.md](docs/CERT_SOFTWARE_FRAMEWORK.md)
 - 模板/版式日期注册表：[cert/templates/README.md](cert/templates/README.md)
 - 专用管线登记与缺口：[cert/pipelines/README.md](cert/pipelines/README.md)
+- 缺少内容/待补参考图清单：[docs/CERT_MISSING_CONTENT.md](docs/CERT_MISSING_CONTENT.md)
 - 配置静态预检：`tools/cert_config.py`（`validate_config_file` / `summarize_configs`）
 - 管线注册表：`cert/pipelines/index.json`（记录 available/prototype 管线、步骤与 gaps）
 
