@@ -31,8 +31,10 @@ GLYPH_DIR = os.path.join(PREVIEW, "glyphs_bodyprefix")
 BODY_FONT = r"C:\Windows\Fonts\simsun.ttc"
 
 # 前缀：只清数字 43 的区域；两边“第”“类：”保留原像素。
-PREFIX_CLEAN = (256, 1897, 305, 1936)
-PREFIX_TEXTURE = (256, 2035, 305, 2074)
+# 清理框给旧数字留出 8px 左右的安全边，并配合很小的羽化值，避免旧笔画从边缘
+# 半透明残留形成重影；纸纹来源取正下方空白纸带。
+PREFIX_CLEAN = (250, 1892, 312, 1942)
+PREFIX_TEXTURE = (250, 2040, 312, 2090)
 PREFIX_DIGIT_TOP = 1900
 PREFIX_SLOT_CENTERS_TWO = (269.5, 291.5)
 PREFIX_SLOT_CENTER_SINGLE = 280.5
@@ -50,10 +52,11 @@ PREFIX_PRINT = {
 }
 
 # 正文：两行各自清理；第二行从左侧版心起排，与参考票一致。
-LINE1_CLEAN = (400, 1882, 2330, 1948)
-LINE1_TEXTURE = (400, 2025, 2330, 2091)
-LINE2_CLEAN = (150, 1956, 2340, 2024)
-LINE2_TEXTURE = (150, 2030, 2340, 2098)
+# 清理框扩大到旧字四周至少 8-16px，羽化只留 2px；纸纹来源避开原正文行。
+LINE1_CLEAN = (390, 1878, 2350, 1952)
+LINE1_TEXTURE = (390, 2020, 2350, 2094)
+LINE2_CLEAN = (140, 1952, 2350, 2028)
+LINE2_TEXTURE = (140, 2040, 2350, 2116)
 BODY_FONT_SIZE = 48
 BODY_SPACING = -1.0
 LINE1_INK_LEFT = 423
@@ -191,17 +194,19 @@ def build(base_path=DEFAULT_BASE, out_path=DEFAULT_OUT, record_path=DEFAULT_RECO
     mask2, offx2, offy2 = render_line_mask(line2, BODY_FONT, BODY_FONT_SIZE, BODY_SPACING)
 
     base = Image.open(base_path).convert("RGB")
+    # 羽化值必须远小于清理框相对旧墨迹的安全边，否则原笔画边缘会以半透明
+    # 状态留在新字下面，出现“重影/粘连”。这里只保留 1-2px 的边界平滑。
     out = clean_old_logo(
         base, PREFIX_CLEAN, PREFIX_TEXTURE,
-        sigma=10.0, feather=14, tex_blur=6.0, nx=40, ny=32, iters=4000,
+        sigma=10.0, feather=1, tex_blur=6.0, nx=40, ny=32, iters=4000,
     )
     out = clean_old_logo(
         out, LINE1_CLEAN, LINE1_TEXTURE,
-        sigma=20.0, feather=20, tex_blur=10.0, nx=64, ny=36, iters=5000,
+        sigma=20.0, feather=2, tex_blur=10.0, nx=64, ny=36, iters=5000,
     )
     out = clean_old_logo(
         out, LINE2_CLEAN, LINE2_TEXTURE,
-        sigma=20.0, feather=20, tex_blur=10.0, nx=64, ny=36, iters=5000,
+        sigma=20.0, feather=2, tex_blur=10.0, nx=64, ny=36, iters=5000,
     )
 
     centers = PREFIX_SLOT_CENTERS_TWO if len(digits) == 2 else (PREFIX_SLOT_CENTER_SINGLE,)
@@ -259,7 +264,7 @@ def build(base_path=DEFAULT_BASE, out_path=DEFAULT_OUT, record_path=DEFAULT_RECO
     # 核对标题/前缀中文没有误改。
     for name, (x1c, y1c, x2c, y2c) in {
         "第": (188, 1884, 250, 1940),
-        "类": (310, 1884, 366, 1940),
+        "类": (313, 1884, 366, 1940),
         "冒号": (366, 1884, 382, 1940),
     }.items():
         if (a0[y1c:y2c, x1c:x2c] != a1[y1c:y2c, x1c:x2c]).any():
