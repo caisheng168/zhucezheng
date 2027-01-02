@@ -28,7 +28,7 @@
     },
     {
       "id": "shen_changyu_2018_paper_backup_region1_32261326",
-      "name": "申长雨2018版纸质版备用通道（样张：区域1+3+5+6）",
+      "name": "申长雨2018版纸质版备用通道（样张：区域1+3+5+6+7）",
       "doc_type": "registration",
       "version_ids": ["V5.1"],
       "config": "cert/shenchangyu_2018_paper.json",
@@ -43,7 +43,7 @@
         "print_date": "2019-06-07",
         "base": "assets/cert/shenchangyu_2018_paper/template.jpg",
         "reference": "E:\\BaiduSyncdisk\\新建文件夹\\商标注册证签发局长\\申长雨商标注册证\\高清整页\\05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
-        "output": "assets/cert/out_shenchangyu_2018_paper_region6.png"
+        "output": "assets/cert/out_shenchangyu_2018_paper_region7.png"
       },
       "steps": [
         {
@@ -69,12 +69,18 @@
           "kind": "dedicated_script",
           "script": "tools/replace_shen2018_paper_class.py",
           "note": "区域6商品/服务项目标题的国际分类数字：输入区域5输出，提取2018纸质票面标题数字字形 glyphs_class（3/4来自主票面43，5来自补充参考04的35），默认把43改为33；保留中文、冒号与右括号原像素；两位数字使用原票面数字中心1260.5/1290.5，一位数字使用第一槽中心1260.5；加入打印质感，缺字报错。"
+        },
+        {
+          "id": "replace_region7_goods",
+          "kind": "dedicated_script",
+          "script": "tools/replace_shen2018_paper_goods.py",
+          "note": "区域7商品/服务项目正文+“第XX类”数字：输入区域6输出，按旧库记录76915744默认渲染33类官方商品；前缀小号数字使用 glyphs_bodyprefix 位图（当前3/4/5，一位/两位槽位居中），前缀“第”“类：”原像素不动；冒号后的正文单独使用宋体48px、字距-1px重排并叠加纸面质感，官方公告/列表超过两行容量会报错，不混用前缀字形或标题数字。"
         }
       ],
       "gaps": [
-        "当前为区域1+3+5+6样张，尚未覆盖其他可修改区域；generation_scope=partial，不可被默认电子版入口调用",
+        "当前为区域1+3+5+6+7样张，尚未覆盖其他可修改区域；generation_scope=partial，不可被默认电子版入口调用",
         "尚未封装为参数化一键入口，文件坐标/字形参数为32261326样张固化",
-        "区域6国际分类标题字形当前仅3/4/5，缺0/1/2/6/7/8/9，需补2018纸质参考票；补件表见 docs/CERT_MISSING_CONTENT.md（优先补10/17/26/28/29类可一次覆盖全部缺字）"
+        "区域6标题数字与区域7正文前缀小号数字是两套独立字形，当前均仅3/4/5，缺0/1/2/6/7/8/9，需补2018纸质参考票；补件表见 docs/CERT_MISSING_CONTENT.md（优先补10/17/26/28/29类可一次覆盖全部缺字）"
       ]
     },
     {

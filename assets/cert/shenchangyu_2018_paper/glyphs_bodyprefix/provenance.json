@@ -1,0 +1,93 @@
+{
+  "region_id": 7,
+  "purpose": "区域7正文前缀“第 XX 类：”数字字形",
+  "source_note": "前缀是加粗小号字形，与标题国际分类数字、正文宋体都不是同一字体；仅从票面提取，不用系统字体。",
+  "target_height": 32,
+  "weak_row_threshold": 0.15,
+  "files": {
+    "3": {
+      "file": "3.png",
+      "width": 21,
+      "height": 32,
+      "source_crop_box": [
+        281,
+        1897,
+        303,
+        1936
+      ],
+      "ink_bbox_in_crop": [
+        0,
+        3,
+        21,
+        35
+      ],
+      "original_ink_size": [
+        21,
+        32
+      ],
+      "height_aligned": true
+    },
+    "4": {
+      "file": "4.png",
+      "width": 22,
+      "height": 32,
+      "source_crop_box": [
+        256,
+        1897,
+        281,
+        1936
+      ],
+      "ink_bbox_in_crop": [
+        3,
+        4,
+        25,
+        36
+      ],
+      "original_ink_size": [
+        22,
+        32
+      ],
+      "height_aligned": true
+    },
+    "5": {
+      "file": "5.png",
+      "width": 20,
+      "height": 32,
+      "source_crop_box": [
+        102,
+        18,
+        125,
+        54
+      ],
+      "ink_bbox_in_crop": [
+        2,
+        3,
+        21,
+        34
+      ],
+      "original_ink_size": [
+        19,
+        31
+      ],
+      "height_aligned": true
+    }
+  },
+  "missing_digits": [
+    "0",
+    "1",
+    "2",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "sources": {
+    "base_region6": "区域6输出（原票第43类前缀中的数字43）",
+    "ref04_35class": "04_2018版_第32261327号_35类 高清整页，裁片 refs/04_32261327_body_prefix.png"
+  },
+  "sha256": {
+    "3": "3c9f202bb66a88ec5a7f2463191b68c45361bde92e732482f5713aad6e7474da",
+    "4": "6a8ac60c2e3394558f6136c6c90fc39628762feb25ab00768ce4ec9771f3762f",
+    "5": "8cc850353956131dcc8ad31c799db6eb862589cb6fd501d2aff1734de67d3ff4"
+  }
+}

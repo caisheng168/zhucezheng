@@ -1,0 +1,123 @@
+{
+  "region_id": 7,
+  "reg_no": "76915744",
+  "tm_name": "赖茅",
+  "class_no": 33,
+  "goods_source": "第  33 类  : 酒精饮料（啤酒除外）；烈酒（饮料）；烧酒；果酒（含酒精）；白酒；蒸馏饮料；米酒；食用酒精；清酒（日本米酒）；黄酒（截止）",
+  "goods_text": "酒精饮料（啤酒除外）；烈酒（饮料）；烧酒；果酒（含酒精）；白酒；蒸馏饮料；米酒；食用酒精；清酒（日本米酒）；黄酒（截止）",
+  "line1": "酒精饮料（啤酒除外）；烈酒（饮料）；烧酒；果酒（含酒精）；白酒；蒸馏饮料；米酒；",
+  "line2": "食用酒精；清酒（日本米酒）；黄酒（截止）",
+  "body_font": "C:\\Windows\\Fonts\\simsun.ttc",
+  "body_font_size": 48,
+  "body_spacing": -1.0,
+  "body_line_origins": [
+    [
+      423,
+      1891
+    ],
+    [
+      200,
+      1964
+    ]
+  ],
+  "body_positions": [
+    [
+      423,
+      1893,
+      1844,
+      45
+    ],
+    [
+      200,
+      1966,
+      914,
+      45
+    ]
+  ],
+  "body_print_texture": {
+    "seed": 20270208,
+    "blur": 0.4,
+    "gamma": 0.72,
+    "opacity": 0.99,
+    "halo": 0.07,
+    "edge": 0.06,
+    "grain_strength": 0.11,
+    "noise_strength": 0.03,
+    "lowfreq_strength": 0.04
+  },
+  "prefix_digits": "33",
+  "prefix_placements": [
+    {
+      "digit": "3",
+      "center_x": 269.5,
+      "position": [
+        259,
+        1900
+      ],
+      "size": [
+        21,
+        32
+      ]
+    },
+    {
+      "digit": "3",
+      "center_x": 291.5,
+      "position": [
+        281,
+        1900
+      ],
+      "size": [
+        21,
+        32
+      ]
+    }
+  ],
+  "prefix_print_texture": {
+    "seed": 20270207,
+    "blur": 0.16,
+    "gamma": 0.93,
+    "opacity": 0.97,
+    "halo": 0.012,
+    "edge": 0.025,
+    "grain_strength": 0.08,
+    "noise_strength": 0.02,
+    "lowfreq_strength": 0.025
+  },
+  "prefix_glyph_dir": "glyphs_bodyprefix",
+  "prefix_missing_digits": [
+    "0",
+    "1",
+    "2",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "clean_boxes": {
+    "prefix": [
+      256,
+      1897,
+      305,
+      1936
+    ],
+    "line1": [
+      400,
+      1882,
+      2330,
+      1948
+    ],
+    "line2": [
+      150,
+      1956,
+      2340,
+      2024
+    ]
+  },
+  "diff_bbox": [
+    161,
+    1882,
+    2340,
+    2024
+  ],
+  "note": "区域7前缀仅换数字、正文按匹配宋体重排；第/类/冒号保持原像素。前缀加粗小号字形、标题国际分类大数字、正文宋体三者分开，不混用。"
+}

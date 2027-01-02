@@ -1,0 +1,94 @@
+{
+  "region": "body_prefix",
+  "glyph_dir": "glyphs_bodyprefix",
+  "letter_digit_height": 32,
+  "glyphs": {
+    "3": {
+      "file": "3.png",
+      "width": 21,
+      "height": 32,
+      "source_crop_box": [
+        281,
+        1897,
+        303,
+        1936
+      ],
+      "ink_bbox_in_crop": [
+        0,
+        3,
+        21,
+        35
+      ],
+      "original_ink_size": [
+        21,
+        32
+      ],
+      "height_aligned": true
+    },
+    "4": {
+      "file": "4.png",
+      "width": 22,
+      "height": 32,
+      "source_crop_box": [
+        256,
+        1897,
+        281,
+        1936
+      ],
+      "ink_bbox_in_crop": [
+        3,
+        4,
+        25,
+        36
+      ],
+      "original_ink_size": [
+        22,
+        32
+      ],
+      "height_aligned": true
+    },
+    "5": {
+      "file": "5.png",
+      "width": 20,
+      "height": 32,
+      "source_crop_box": [
+        102,
+        18,
+        125,
+        54
+      ],
+      "ink_bbox_in_crop": [
+        2,
+        3,
+        21,
+        34
+      ],
+      "original_ink_size": [
+        19,
+        31
+      ],
+      "height_aligned": true
+    }
+  },
+  "files": {
+    "3": "3.png",
+    "4": "4.png",
+    "5": "5.png"
+  },
+  "missing_digits": [
+    "0",
+    "1",
+    "2",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "slot_centers_two_digits": [
+    269.5,
+    291.5
+  ],
+  "slot_center_single_digit": 280.5,
+  "digit_top": 1900,
+  "source_note": "前缀是加粗小号字形，与标题国际分类数字、正文宋体都不是同一字体；仅从票面提取，不用系统字体。"
+}

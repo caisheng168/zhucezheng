@@ -67,7 +67,7 @@ def _smooth_noise(shape, sigma, seed):
 def paste_print_alpha(img, mask, x, y, width, height, seed=PRINT_SEED,
                       blur=None, gamma=None, opacity=None, halo=None,
                       edge=None, grain_strength=None, noise_strength=None,
-                      lowfreq_strength=None):
+                      lowfreq_strength=None, ink_color=None):
     """把文字遮罩压到纸面上，模拟油墨吃进纸纤维的打印质感。
 
     覆盖层不直接盖死底色：纸纹明暗、细颗粒和低频墨色差共同调制墨量，
@@ -108,7 +108,8 @@ def paste_print_alpha(img, mask, x, y, width, height, seed=PRINT_SEED,
     halo_a = np.clip(halo_a - a0, 0.0, 1.0) * halo
     a_tot = np.clip(a_eff + halo_a, 0.0, 1.0)
 
-    ink = np.array(INK_COLOR, dtype=np.float32)[None, None, :] + (2.8 * lowfreq)[..., None] + (1.2 * grain[..., None])
+    ink_base = INK_COLOR if ink_color is None else ink_color
+    ink = np.array(ink_base, dtype=np.float32)[None, None, :] + (2.8 * lowfreq)[..., None] + (1.2 * grain[..., None])
     ink = np.clip(ink, 0.0, 255.0)
     out = bg * (1.0 - a_tot[..., None]) + ink * a_tot[..., None]
     img.paste(Image.fromarray(np.clip(out, 0.0, 255.0).astype(np.uint8), "RGB"), (x, y))

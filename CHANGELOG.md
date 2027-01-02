@@ -2,6 +2,22 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 新增纸质版区域7（正文+正文前缀数字，注册号76915744，33类）
+
+### 变更内容
+- 新增 `tools/extract_shen2018_paper_bodyprefix_glyphs.py`：从区域6输出的正文前缀“第 43 类：”提取数字4、3，从参考票 `04_2018版_第32261327号` 的“第 35 类：”裁片提取数字5；统一高度32px，输出 `assets/cert/shenchangyu_2018_paper/glyphs_bodyprefix/{3,4,5}.png`、`metrics.json`、`provenance.json`，缺失0/1/2/6/7/8/9时直接报错，不使用系统字体。
+- 新增 `tools/replace_shen2018_paper_goods.py`：在区域6输出 `out_shenchangyu_2018_paper_region6.png` 上处理区域7，默认读取旧库记录 `assets/cert/shenchangyu_2018_paper/reg_76915744_old.json`（赖茅、33类），输出 `assets/cert/out_shenchangyu_2018_paper_region7.png`。
+- 严格分开三套字体：区域6标题大数字（glyphs_class，43px高）、区域7前缀小号数字（glyphs_bodyprefix，32px高，固定槽位中心269.5/291.5，单数字280.5，只改数字保留“第”“类：”原像素）、冒号后的正文（匹配宋体 `simsun.ttc` 48px、字距-1px、独立第一/第二行起点与基线）。官方33类正文按版心折成两行：`酒精饮料（啤酒除外）；烈酒（饮料）；烧酒；果酒（含酒精）；白酒；蒸馏饮料；米酒；` / `食用酒精；清酒（日本米酒）；黄酒（截止）`。
+- `tools/replace_xu2011_registrant.py::paste_print_alpha()` 增加可选 `ink_color=None` 参数（默认保持原Xu2011行为），供不同批票面校准墨色；正文参数：墨色 `(16,17,15)`、seed=20270208、blur=0.40、gamma=0.72、opacity=0.99、halo=0.07、edge=0.06、grain=0.11、noise=0.03、lowfreq=0.04。前缀参数：墨色 `(18,18,17)`、seed=20270207、blur=0.16、gamma=0.93等；保留纸面调和清理与打印质感。
+- 模板注释、`cert/pipelines/index.json`、`cert/pipelines/README.md`、`cert/templates/index.json`、`cert/templates/README.md`、`README.md`、`docs/CERT_MISSING_CONTENT.md` 同步标注当前纸质版样张覆盖区域1+3+5+6+7；区域7正文前缀当前仅3/4/5可用的缺口与补票要求已登记。模板继续 `generation_scope=partial`，原电子版配置/资源不变。
+
+### 验证结果
+- 输出 `assets/cert/out_shenchangyu_2018_paper_region7.png` 尺寸2480×3507；两行正文墨迹框分别为 `(423,1893)-(2267,1938)` 与 `(200,1966)-(1114,2011)`；前缀数字位置 `[259,1900]`、`[281,1900]`，字形21×32。
+- 相对区域6输出差异只落在区域7三个清理框内，bbox `(161,1882)-(2340,2024)`；“第”“类”“冒号”等保留像素逐像素一致；PDF417 仍解码 `B2151TMZC00000032261326ZCZC0100012`（结构未动）。
+- 正文共有字“料”对比：原票墨量约705、mean≈78.8、p10≈31.4；新字墨量约698、mean≈95.8、p10≈30.0，最暗核心和墨量已接近；新字约44×44，与原票汉字尺寸一致，不用放大字号替代墨色校准。
+- 一位/两位测试：`33` 前缀放两槽，`3` 放单槽中心280.5，`35` 两槽；缺字测试（16类）抛出“正文前缀位图字形缺失：16”，未回退字体；已生成 `compare_goods_76915744.png`、`full_region7_preview.jpg`、`goods_76915744_provenance.json`。
+- 校验：`python -m py_compile tools/replace_shen2018_paper_goods.py tools/extract_shen2018_paper_bodyprefix_glyphs.py tools/replace_xu2011_registrant.py` 通过；配置/状态检查见本次提交验证。
+
 ## 2027-01-02 — 登记国际分类标题字形缺口与补件表
 
 ### 变更内容
