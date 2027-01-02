@@ -13,6 +13,7 @@
 import hashlib
 import json
 import os
+from collections import deque
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -81,6 +82,40 @@ SELECTION = {
 }
 
 
+def _keep_largest_component(alpha):
+    """只保留最大8连通墨迹域，自动丢弃孤立水印/纸纹噪点；数字各笔画本就连通。"""
+    mask = alpha > 0.0
+    height, width = mask.shape
+    seen = np.zeros_like(mask, dtype=bool)
+    best = []
+    for y in range(height):
+        for x in range(width):
+            if not mask[y, x] or seen[y, x]:
+                continue
+            queue = deque([(y, x)])
+            seen[y, x] = True
+            points = []
+            while queue:
+                yy, xx = queue.popleft()
+                points.append((yy, xx))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = yy + dy, xx + dx
+                        if 0 <= ny < height and 0 <= nx < width and \
+                                mask[ny, nx] and not seen[ny, nx]:
+                            seen[ny, nx] = True
+                            queue.append((ny, nx))
+            if len(points) > len(best):
+                best = points
+    if not best:
+        raise RuntimeError("日期字形连通域为空")
+    out = np.zeros_like(alpha)
+    ys = [p[0] for p in best]
+    xs = [p[1] for p in best]
+    out[ys, xs] = alpha[ys, xs]
+    return out
+
+
 def _extract_alpha(gray, box, floor=0.055):
     x0, y0, x1, y1 = box
     cut = gray[y0:y1, x0:x1].astype(np.float32)
@@ -88,7 +123,8 @@ def _extract_alpha(gray, box, floor=0.055):
     ink = float(np.percentile(cut, 3))
     alpha = np.clip((bg - cut) / max(1.0, bg - ink), 0.0, 1.0)
     alpha[alpha < floor] = 0.0
-    ys, xs = np.where(alpha > floor)
+    alpha = _keep_largest_component(alpha)
+    ys, xs = np.where(alpha > 0.0)
     if not len(xs):
         raise RuntimeError("日期字形框内未检测到墨迹: %r" % (box,))
     sx1, sx2 = int(xs.min()), int(xs.max()) + 1
@@ -203,6 +239,7 @@ def main():
             "source_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
             "alpha_floor": source["alpha_floor"],
             "refined": bool(source.get("refine")),
+            "isolated_noise_filter": "8连通域只保留最大数字主体，孤立水印/噪点自动丢弃",
         }
         if source.get("refine"):
             source_records[source_id]["clarity_refinement"] = {
@@ -247,7 +284,7 @@ def main():
             "note": "清除极弱灰边后归一到36px；首末行抗锯齿峰值低于0.72时只提升已有像素，确保叠加打印纹理后顶部1/底部36仍可见；不向字框外扩笔画。",
         },
         "note": "日期数字从票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，09提供清晰3/4，01提供8；"
-                "09提供高清晰西文衬线3/4以替代偏软的03扫描字形；01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前参考日期行无数字5，后续遇到含5日期需补清晰参考。",
+                "09提供高清晰西文衬线3/4以替代偏软的03扫描字形；每个字形只保留最大8连通墨迹域，自动丢弃孤立的水印/噪点残影，09另用0.25阈值并收紧首末行抗锯齿峰值；当前参考日期行无数字5，后续遇到含5日期会报错并需补清晰参考。",
     }
     with open(os.path.join(OUT, "provenance.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(provenance, fh, ensure_ascii=False, indent=2)

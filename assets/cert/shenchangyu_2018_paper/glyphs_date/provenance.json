@@ -12,7 +12,8 @@
       ],
       "source_sha256": "e7d9fdd4bbb28a20ab6e3075596eb63e2bd57cc9734edc617f22a866d00828b8",
       "alpha_floor": 0.065,
-      "refined": false
+      "refined": false,
+      "isolated_noise_filter": "8连通域只保留最大数字主体，孤立水印/噪点自动丢弃"
     },
     "09": {
       "file": "assets/cert/shenchangyu_2018_paper/refs/09_date_line.png",
@@ -25,7 +26,8 @@
       ],
       "source_sha256": "66152b1ecb3f997cbfbe8924e8ebc6793ce87e75188a076734df374bcb77428f",
       "alpha_floor": 0.25,
-      "refined": false
+      "refined": false,
+      "isolated_noise_filter": "8连通域只保留最大数字主体，孤立水印/噪点自动丢弃"
     },
     "01": {
       "file": "assets/cert/shenchangyu_2018_paper/refs/01_date_line.png",
@@ -39,6 +41,7 @@
       "source_sha256": "210fec78ba21a6c194b3f9a05fb2994ef937327f79d79756112f1ea5af645c36",
       "alpha_floor": 0.14,
       "refined": true,
+      "isolated_noise_filter": "8连通域只保留最大数字主体，孤立水印/噪点自动丢弃",
       "clarity_refinement": {
         "unsharp_radius": 0.6,
         "unsharp_percent": 100,
@@ -53,19 +56,19 @@
       "source_id": "05",
       "source_box": [
         417,
-        77,
+        79,
         442,
         116
       ],
       "source_box_original": [
         587,
-        2857,
+        2859,
         612,
         2896
       ],
       "source_size": [
         25,
-        39
+        37
       ],
       "size": [
         25,
@@ -81,19 +84,19 @@
       "source_id": "05",
       "source_box": [
         447,
-        77,
+        79,
         464,
         116
       ],
       "source_box_original": [
         617,
-        2857,
+        2859,
         634,
         2896
       ],
       "source_size": [
         17,
-        39
+        37
       ],
       "size": [
         17,
@@ -137,19 +140,19 @@
       "source_id": "05",
       "source_box": [
         578,
-        77,
+        79,
         601,
         116
       ],
       "source_box_original": [
         748,
-        2857,
+        2859,
         771,
         2896
       ],
       "source_size": [
         23,
-        39
+        37
       ],
       "size": [
         23,
@@ -193,19 +196,19 @@
       "source_id": "05",
       "source_box": [
         471,
-        77,
+        78,
         495,
         116
       ],
       "source_box_original": [
         641,
-        2857,
+        2858,
         665,
         2896
       ],
       "source_size": [
         24,
-        39
+        38
       ],
       "size": [
         24,
@@ -277,22 +280,22 @@
       "source_id": "01",
       "source_box": [
         470,
-        90,
-        496,
+        92,
+        494,
         129
       ],
       "source_box_original": [
         640,
-        2870,
-        666,
+        2872,
+        664,
         2909
       ],
       "source_size": [
-        26,
-        39
+        24,
+        37
       ],
       "size": [
-        26,
+        24,
         36
       ],
       "top_in_line": 1,
@@ -319,5 +322,5 @@
     "baseline_edge_peak_floor": 0.72,
     "note": "清除极弱灰边后归一到36px；首末行抗锯齿峰值低于0.72时只提升已有像素，确保叠加打印纹理后顶部1/底部36仍可见；不向字框外扩笔画。"
   },
-  "note": "日期数字从票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，09提供清晰3/4，01提供8；09提供高清晰西文衬线3/4以替代偏软的03扫描字形；01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前参考日期行无数字5，后续遇到含5日期需补清晰参考。"
+  "note": "日期数字从票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，09提供清晰3/4，01提供8；09提供高清晰西文衬线3/4以替代偏软的03扫描字形；每个字形只保留最大8连通墨迹域，自动丢弃孤立的水印/噪点残影，09另用0.25阈值并收紧首末行抗锯齿峰值；当前参考日期行无数字5，后续遇到含5日期会报错并需补清晰参考。"
 }
