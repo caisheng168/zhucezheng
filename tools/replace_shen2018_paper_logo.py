@@ -23,9 +23,10 @@ DEFAULT_LOGO = os.path.join(PREVIEW, "logo_76915744.jpg")
 DEFAULT_OUT = os.path.join(ROOT, "assets", "cert", "out_shenchangyu_2018_paper_region5.png")
 DEFAULT_META = os.path.join(PREVIEW, "logo_76915744.json")
 
-CLEAN_REGION = (900, 1210, 1540, 1500)
-TEXTURE_SOURCE = (300, 1210, 940, 1500)
-CENTER = (1213, 1349)
+CLEAN_REGION = (920, 1180, 1560, 1510)
+TEXTURE_SOURCE = (280, 1180, 920, 1510)
+# 以页面内侧边框中心（x≈1250）及上下最近文字间空白的中点（y≈1323）居中。
+CENTER = (1250, 1323)
 TARGET_WIDTH = 540
 INK_COLOR = (30, 30, 30)
 PRINT_PARAMS = {
