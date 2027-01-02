@@ -26,6 +26,7 @@ CROP_BOX_ORIGINAL = (170, 2780, 2280, 2960)
 TARGET_DIGIT_HEIGHT = 36
 BASELINE_TOP = 1
 BASELINE_BOTTOM = 36
+BASELINE_EDGE_PEAK = 0.72
 LINE_H = 38
 
 # 补充票面 03/01 的扫描略软；仅记录来源，不额外改变字形轮廓。
@@ -47,7 +48,8 @@ SOURCES = {
         "file": "09_date_line.png",
         "original_name": "09_电子证2021_第47691131号_宁夏职业技术学院_局长_注册日期2021-03-14_09类.png",
         "crop_box_original": (480, 2780, 1750, 2870),
-        "alpha_floor": 0.12,
+        # 09票面有灰色水印；低于0.25的残影必须清掉，否则3/4边缘会带乱码。
+        "alpha_floor": 0.25,
         "digits": [
             ("4", (347, 30, 375, 75)),
             ("3", (240, 30, 267, 75)),
@@ -100,14 +102,19 @@ def _normalize_digit_height(alpha, target_height=TARGET_DIGIT_HEIGHT):
     if len(valid):
         alpha = alpha[int(valid.min()):int(valid.max()) + 1]
     height, width = alpha.shape
-    if height == target_height:
-        return alpha
-    img = Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L")
-    img = img.resize((int(width), int(target_height)), Image.LANCZOS)
-    img = img.filter(ImageFilter.UnsharpMask(radius=0.5, percent=60, threshold=0))
-    arr = np.asarray(img, dtype=np.float32) / 255.0
-    arr[arr < 0.02] = 0.0
-    return arr
+    if height != target_height:
+        img = Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L")
+        img = img.resize((int(width), int(target_height)), Image.LANCZOS)
+        img = img.filter(ImageFilter.UnsharpMask(radius=0.5, percent=60, threshold=0))
+        alpha = np.asarray(img, dtype=np.float32) / 255.0
+        alpha[alpha < 0.02] = 0.0
+    # 部分数字首/末行只有很弱的抗锯齿峰，叠加打印纹理后会被阈值判成少1px，
+    # 造成视觉上上下不齐；只增强已有首末行的峰值，不向字框外扩笔画。
+    for row in (0, -1):
+        peak = float(alpha[row].max())
+        if 0.0 < peak < BASELINE_EDGE_PEAK:
+            alpha[row] = np.clip(alpha[row] * (BASELINE_EDGE_PEAK / peak), 0.0, 1.0)
+    return alpha
 
 
 def _refine_scanned_alpha(alpha):
@@ -236,7 +243,8 @@ def main():
             "weak_row_threshold": 0.15,
             "resample": "LANCZOS",
             "post_sharpen": {"radius": 0.5, "percent": 60},
-            "note": "清除极弱灰边后做1px级纵向归一到36px，不改变字符宽度和来源；保留自然宽窄，在固定槽位内居中。",
+            "baseline_edge_peak_floor": BASELINE_EDGE_PEAK,
+            "note": "清除极弱灰边后归一到36px；首末行抗锯齿峰值低于0.72时只提升已有像素，确保叠加打印纹理后顶部1/底部36仍可见；不向字框外扩笔画。",
         },
         "note": "日期数字从票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，09提供清晰3/4，01提供8；"
                 "09提供高清晰西文衬线3/4以替代偏软的03扫描字形；01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前参考日期行无数字5，后续遇到含5日期需补清晰参考。",
