@@ -108,6 +108,37 @@
       ]
     },
     {
+      "id": "shen_changyu_2018_paper_full_builder",
+      "name": "申长雨2018版纸质版整证生成（参数化入口原型，31629863样本）",
+      "doc_type": "registration",
+      "version_ids": ["V5.1"],
+      "config": "cert/shenchangyu_2018_paper.json",
+      "generation_scope": "partial",
+      "status": "prototype",
+      "parameterized": true,
+      "channel": "paper_backup",
+      "variant": "paper",
+      "entrypoint": "tools/build_shen2018_paper_full.py",
+      "sample": {
+        "reg_no": "31629863",
+        "print_date": "2019-05-07",
+        "final_output": "assets/cert/shenchangyu_2018_paper/full_31629863.png",
+        "preview": "assets/cert/shenchangyu_2018_paper/full_31629863_preview.jpg"
+      },
+      "steps": [
+        {
+          "id": "build_full",
+          "kind": "pipeline_runner",
+          "script": "tools/build_shen2018_paper_full.py",
+          "note": "读取旧库记录/图样，按区域1/3→5→6→7→8→9→10→14依次重绘并校验PDF417与二维码解码；地址可显式传入用户确认值覆盖缓存旧值；纵向图样用logo脚本的--max-height等比适配。"
+        }
+      ],
+      "gaps": [
+        "目前仅验证第33类、可容纳于两行的商品列表及字形齐全的日期；区域6分类标题/区域7前缀缺0/1/2/6/7/8/9，区域10缺5，遇到缺字会报错",
+        "默认config仍标记generation_scope=partial，不被默认电子版入口误用；正式发布前需把纸质版版式与字体资源整理成独立可打包配置"
+      ]
+    },
+    {
       "id": "shen_changyu_renewal",
       "name": "申长雨续展证明",
       "doc_type": "renewal",

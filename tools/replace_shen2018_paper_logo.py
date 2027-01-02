@@ -64,6 +64,10 @@ def main():
     ap.add_argument("--logo", default=DEFAULT_LOGO)
     ap.add_argument("--meta", default=DEFAULT_META)
     ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--target-width", type=int, default=TARGET_WIDTH,
+                    help="目标宽度；默认保持样本的540px")
+    ap.add_argument("--max-height", type=int, default=0,
+                    help="可选的纵向高度上限；内容过高时按比例缩小并重算宽度")
     args = ap.parse_args()
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
 
@@ -71,8 +75,11 @@ def main():
     old = base.copy()
     alpha, src_box = logo_alpha(args.logo)
     h, w = alpha.shape
-    target_w = TARGET_WIDTH
+    target_w = int(args.target_width)
     target_h = int(round(h * target_w / float(w)))
+    if args.max_height and target_h > args.max_height:
+        target_h = int(args.max_height)
+        target_w = int(round(w * target_h / float(h)))
     px = int(round(CENTER[0] - target_w / 2.0))
     py = int(round(CENTER[1] - target_h / 2.0))
 
