@@ -2,6 +2,25 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 新增申长雨2018版纸质版备用通道（区域1：左上条码+编码文字）
+
+### 变更内容
+- 明确区分两个独立通道：
+  - 原 `cert/42500948.json` 标注为**【电子版】**默认模板，底图、字段、输出配置保持不变；仅在 `_comment` 增加电子版说明并指向纸质备用配置。
+  - 新增 `cert/shenchangyu_2018_paper.json` 作为申长雨2018版**【纸质版】备用通道**，`variant=paper`、`channel=paper_backup`、`generation_scope=partial`；底图为参考票面 `assets/cert/shenchangyu_2018_paper/template.jpg`（2480×3507），当前只启用区域1，其他区域保持底图原像素。
+- 区域1（左上 PDF417+编码文字）：
+  - 新增 `tools/extract_shen2018_paper_code_glyphs.py`，从参考样张 `32261326` 编码文字 `*TMZC32261326D01T190705*` 中逐字符提取位图字形到 `assets/cert/shenchangyu_2018_paper/glyphs_code/`，包含 `* 0 1 2 3 5 6 7 9 C D M T Z`；缺数字 `4、8` 不以系统字体替代，遇到缺字直接报错。
+  - `tools/cert_gen.py` 的 `render_glyph_line()` 新增 `digit_align`（left/center）和 `kern` 字距调整；本配置使用 `digit_align=left`、`digit_cell=20.6`、`kern={"1T":-2.0}`，生成宽度约 499px，文字列位置与参考逐字符基本对齐。
+  - PDF417 使用数据 `B2151TMZC00000032261326ZCZC0100012`，有效尺寸 589×66、列数 2、纠错等级 2（与参考块状外观最接近），区域 `[206,404,809,484]`、放置 `(213,410)`，接入参考纸面清理与 `print_texture` 纸质打印参数。
+- 记录与文档：
+  - `cert/templates/index.json` 的申长雨签发人条目增加 `alternate_channels.paper_backup`；`cert/pipelines/index.json` 新增纸质版备用通道路由原型条目；同步更新 `README.md`、`cert/templates/README.md`、`cert/pipelines/README.md`。
+
+### 验证结果
+- `python -m py_compile tools/cert_gen.py tools/cert_status.py tools/cert_templates.py` 通过；配置静态预检通过。
+- 生成 `assets/cert/out_shenchangyu_2018_paper_region1.png`（2480×3507），日志确认 `pdf417 rows=14 rows_px=[589,66] print_texture=on`、`glyph_line '*TMZC32261326D01T190705*' width=499 print_texture=on`。
+- 与底图差异 bbox `(202,400,813,525)` 仅限区域1；参考与输出 PDF417 均解码为 `B2151TMZC00000032261326ZCZC0100012`。
+- 已生成 `assets/cert/shenchangyu_2018_paper/compare_region1.png`、`_region1_out_3x.png`、`full_region1_preview.jpg`。
+
 ## 2027-01-02 — 固化字体测量与打印质感注意事项
 
 ### 变更内容

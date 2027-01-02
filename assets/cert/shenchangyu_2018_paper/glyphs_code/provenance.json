@@ -1,0 +1,220 @@
+{
+  "source": "assets/cert/shenchangyu_2018_paper/template.jpg",
+  "source_sha256": "28e9288b8f91717826c4b169d55a372dfdff878758649965072be0f1d8b637f0",
+  "source_original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+  "source_size": [
+    2480,
+    3507
+  ],
+  "reference_text": "*TMZC32261326D01T190705*",
+  "reference_text_bbox": [
+    295,
+    486,
+    793,
+    513
+  ],
+  "line_top": 486,
+  "glyphs": {
+    "*": {
+      "occurrence_index": 0,
+      "source_box": [
+        295,
+        488,
+        307,
+        501
+      ],
+      "size": [
+        12,
+        13
+      ],
+      "file": "star.png"
+    },
+    "0": {
+      "occurrence_index": 19,
+      "source_box": [
+        699,
+        486,
+        718,
+        511
+      ],
+      "size": [
+        19,
+        25
+      ],
+      "file": "0.png"
+    },
+    "1": {
+      "occurrence_index": 9,
+      "source_box": [
+        488,
+        487,
+        503,
+        512
+      ],
+      "size": [
+        15,
+        25
+      ],
+      "file": "1.png"
+    },
+    "2": {
+      "occurrence_index": 6,
+      "source_box": [
+        424,
+        487,
+        440,
+        512
+      ],
+      "size": [
+        16,
+        25
+      ],
+      "file": "2.png"
+    },
+    "3": {
+      "occurrence_index": 5,
+      "source_box": [
+        404,
+        487,
+        420,
+        512
+      ],
+      "size": [
+        16,
+        25
+      ],
+      "file": "3.png"
+    },
+    "5": {
+      "occurrence_index": 22,
+      "source_box": [
+        763,
+        486,
+        778,
+        511
+      ],
+      "size": [
+        15,
+        25
+      ],
+      "file": "5.png"
+    },
+    "6": {
+      "occurrence_index": 8,
+      "source_box": [
+        465,
+        487,
+        483,
+        512
+      ],
+      "size": [
+        18,
+        25
+      ],
+      "file": "6.png"
+    },
+    "7": {
+      "occurrence_index": 20,
+      "source_box": [
+        722,
+        486,
+        738,
+        511
+      ],
+      "size": [
+        16,
+        25
+      ],
+      "file": "7.png"
+    },
+    "9": {
+      "occurrence_index": 18,
+      "source_box": [
+        679,
+        486,
+        696,
+        511
+      ],
+      "size": [
+        17,
+        25
+      ],
+      "file": "9.png"
+    },
+    "C": {
+      "occurrence_index": 4,
+      "source_box": [
+        380,
+        487,
+        401,
+        513
+      ],
+      "size": [
+        21,
+        26
+      ],
+      "file": "C.png"
+    },
+    "D": {
+      "occurrence_index": 13,
+      "source_box": [
+        570,
+        487,
+        592,
+        512
+      ],
+      "size": [
+        22,
+        25
+      ],
+      "file": "D.png"
+    },
+    "M": {
+      "occurrence_index": 2,
+      "source_box": [
+        332,
+        488,
+        357,
+        512
+      ],
+      "size": [
+        25,
+        24
+      ],
+      "file": "M.png"
+    },
+    "T": {
+      "occurrence_index": 1,
+      "source_box": [
+        308,
+        488,
+        331,
+        512
+      ],
+      "size": [
+        23,
+        24
+      ],
+      "file": "T.png"
+    },
+    "Z": {
+      "occurrence_index": 3,
+      "source_box": [
+        360,
+        488,
+        378,
+        512
+      ],
+      "size": [
+        18,
+        24
+      ],
+      "file": "Z.png"
+    }
+  },
+  "missing_digits": [
+    "4",
+    "8"
+  ],
+  "note": "仅取实际出现的字符；4、8 缺失，等待清晰参考图补入后再支持。"
+}

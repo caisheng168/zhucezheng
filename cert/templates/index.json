@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "_comment": "模板/版式注册表：signers 按签发人+日期匹配，versions 按注册证/续展证明版式+日期匹配；placeholders 仅登记尚未补齐资料的模板类型（如商标变更证明），不参与日期匹配和出图；配置优先级见 tools/cert_templates.py resolve_format。当前只有申长雨注册证/续展为 full 配置，许瑞表 V2 为 partial 专用预览；续展第2版(2002-09-15~2019-03-31)、第3版(2019-04-01至今)均已登记，实时缺口与检查结果运行 python tools/cert_status.py，架构说明见 docs/CERT_SOFTWARE_FRAMEWORK.md。",
+  "_comment": "模板/版式注册表：signers 按签发人+日期匹配，versions 按注册证/续展证明版式+日期匹配；placeholders 仅登记尚未补齐资料的模板类型（如商标变更证明），不参与日期匹配和出图；配置优先级见 tools/cert_templates.py resolve_format。申长雨注册证默认配置为电子版 cert/42500948.json；另有独立纸质版备用通道 cert/shenchangyu_2018_paper.json（partial、仅样张预览，不参与默认日期匹配）。当前只有申长雨注册证/续展为 full 配置，许瑞表 V2 为 partial 专用预览；续展第2版(2002-09-15~2019-03-31)、第3版(2019-04-01至今)均已登记，实时缺口与检查结果运行 python tools/cert_status.py，架构说明见 docs/CERT_SOFTWARE_FRAMEWORK.md。",
   "updated": "2027-01-02",
   "source_doc": "E:\\BaiduSyncdisk\\1抖音经销商原版资料\\赖茅\\商标注册证\\商标注册证版本变化_整理.md",
   "evidence_root": "E:\\BaiduSyncdisk\\新建文件夹\\商标注册证签发局长\\许瑞表商标注册证",
@@ -51,7 +51,19 @@
       "effective_from": "2018-06-08",
       "effective_to": "2026-09-29",
       "config": "cert/42500948.json",
-      "date_note": "按证书签名/下证口径 2018-06-08 至 2026-09-29；带签名证书注册日期约 2018-05-14 至 2026-08 中下旬"
+      "date_note": "按证书签名/下证口径 2018-06-08 至 2026-09-29；带签名证书注册日期约 2018-05-14 至 2026-08 中下旬。默认通道为电子版 cert/42500948.json；纸质版备用通道见 alternate_channels.paper_backup（不参与默认日期匹配）",
+      "alternate_channels": {
+        "paper_backup": {
+          "name": "申长雨2018版纸质版备用通道",
+          "variant": "paper",
+          "config": "cert/shenchangyu_2018_paper.json",
+          "generation_scope": "partial",
+          "status": "prototype",
+          "version_ids": ["V5.1"],
+          "entrypoint": null,
+          "note": "纸质版效果，独立于电子版；当前仅区域1样张预览，不覆盖默认电子版配置，也不参与通用入口日期匹配"
+        }
+      }
     },
     {
       "id": "chen_fuli_dai_registration_2026",

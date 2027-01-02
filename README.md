@@ -85,7 +85,7 @@ python tools\cert_status.py --strict   # 配置/管线脚本存在硬错误时�
 - 配置静态预检：`tools/cert_config.py`（`validate_config_file` / `summarize_configs`）
 - 管线注册表：`cert/pipelines/index.json`（记录 available/prototype 管线、步骤与 gaps）
 
-当前已具备：配置驱动渲染引擎、模板/版式日期匹配、配置预检、单号 CLI、申长雨注册证与续展完整配置、许瑞表 V2 七区域样本原型。
+当前已具备：配置驱动渲染引擎、模板/版式日期匹配、配置预检、单号 CLI、申长雨注册证（默认电子版）与续展完整配置、申长雨2018版纸质版备用通道区域1样张、许瑞表 V2 七区域样本原型。
 仍为空/待产品化：历史签发人及多数版式配置、许瑞表通用参数化管线、一键专用管线执行器、自动 QA 门禁、批量队列、HTTP API、桌面界面与发行打包。
 
 ## 工作原理
@@ -134,7 +134,8 @@ tools/
   backup_pack.py        打包脚本
 
 cert/
-  42500948.json         注册证版式配置（字段坐标、字体、字号）
+  42500948.json         申长雨注册证【电子版】默认版式配置（字段坐标、字体、字号）
+  shenchangyu_2018_paper.json  申长雨2018版【纸质版】备用通道（partial，当前仅区域1）
   ext_template.json     续展证明版式配置
   templates/index.json  签发人模板索引 + 注册证版式版本索引（V0~V7）
   pipelines/index.json  专用/通用出图管线登记（步骤、状态、缺口）

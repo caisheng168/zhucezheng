@@ -475,6 +475,8 @@ def render_glyph_line(text, glyph_dir):
     files = meta.get("files", {})
     line_h = int(meta.get("line_h", 1))
     digit_cell = float(meta.get("digit_cell", 21.2))
+    digit_align = str(meta.get("digit_align", "center"))
+    kern = meta.get("kern") or {}
     items = []
     missing = []
     x = 0.0
@@ -490,6 +492,8 @@ def render_glyph_line(text, glyph_dir):
     i = 0
     while i < len(text):
         ch = text[i]
+        if i > 0:
+            x += float(kern.get(text[i - 1] + ch, 0.0))
         if ch == " ":
             x += float(adv[" "])
             i += 1
@@ -500,7 +504,10 @@ def render_glyph_line(text, glyph_dir):
                 # 原票面数字使用固定字格；窄数字在字格内居中，
                 # 保留原图中 1/3/7/8 两侧应有的自然留白和字距节奏。
                 cell = float(adv.get(ch, digit_cell))
-                px = int(round(x + (cell - g.shape[1]) / 2.0))
+                if digit_align == "left":
+                    px = int(round(x))
+                else:
+                    px = int(round(x + (cell - g.shape[1]) / 2.0))
                 items.append((px, int(tops.get(ch, 0)), g))
                 x += cell
             i += 1
@@ -689,12 +696,35 @@ def build(cfg, out_path=None, probe=False):
 
         if typ == "pdf417":
             pad = f.get("pad", 4)
-            img = clean_box(img, region, pad=pad)
-            bc, rows = render_pdf417(val, f.get("size", [349, 39])[0], f.get("size", [349, 39])[1],
+            img = clean_box(img, region, pad=pad, row_thr=f.get("row_thr", 222.0),
+                            noise_sigma=0.0 if f.get("paper_source") else 2.2)
+            if f.get("paper_source"):
+                img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0),
+                                        f.get("texture_feather", 4.0))
+            size = f.get("size", [349, 39])
+            bc, rows = render_pdf417(val, int(size[0]), int(size[1]),
                                      f.get("columns", 4), f.get("level", 4))
             pos = tuple(f.get("pos", (region[0] + 2, region[1] + 5)))
-            img.paste(Image.merge("RGB", [bc] * 3), pos)
-            log.append("pdf417 rows=%d rows_px=%s" % (rows, f.get("size", [349, 39])))
+            tex = f.get("print_texture")
+            col = tuple(f["color"]) if f.get("color") else ink_color(arr0, region)
+            if isinstance(tex, dict) and tex.get("enabled", True):
+                bar_mask = Image.fromarray((255 - np.asarray(bc).astype(np.uint8)), "L")
+                paste_textured_mask(
+                    img, bar_mask, pos[0], pos[1], col,
+                    seed=tex.get("seed", 20270102),
+                    blur=tex.get("blur", 0.25),
+                    gamma=tex.get("gamma", 0.92),
+                    opacity=tex.get("opacity", 0.98),
+                    halo=tex.get("halo", 0.03),
+                    edge=tex.get("edge", 0.06),
+                    grain_strength=tex.get("grain", 0.12),
+                    noise_strength=tex.get("noise", 0.03),
+                    lowfreq_strength=tex.get("lowfreq", 0.04),
+                )
+                log.append("pdf417 rows=%d rows_px=%s print_texture=on" % (rows, size))
+            else:
+                img.paste(Image.merge("RGB", [bc] * 3), pos)
+                log.append("pdf417 rows=%d rows_px=%s" % (rows, size))
 
         elif typ == "code39":
             val_s = str(f["format"]).format(value=val) if f.get("format") else str(val)
@@ -748,12 +778,28 @@ def build(cfg, out_path=None, probe=False):
                     img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0),
                                             f.get("texture_feather", 4.0))
             mask = render_glyph_line(val_s, f["glyph_dir"])
-            if f.get("blur"):
-                mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))
+            pos = tuple(f.get("pos", (region[0], region[1])))
             col = tuple(f["color"]) if f.get("color") else ink_color(arr0, region)
-            img = paste_mask(img, mask, tuple(f.get("pos", (region[0], region[1]))),
-                             col, f.get("alpha", 1.0))
-            log.append("glyph_line %r width=%d" % (val_s, mask.width))
+            tex = f.get("print_texture")
+            if isinstance(tex, dict) and tex.get("enabled", True):
+                paste_textured_mask(
+                    img, mask, pos[0], pos[1], col,
+                    seed=tex.get("seed", 20270102),
+                    blur=tex.get("blur", f.get("blur", 0.35)),
+                    gamma=tex.get("gamma", 0.90),
+                    opacity=tex.get("opacity", 0.96),
+                    halo=tex.get("halo", 0.05),
+                    edge=tex.get("edge", 0.08),
+                    grain_strength=tex.get("grain", 0.16),
+                    noise_strength=tex.get("noise", 0.04),
+                    lowfreq_strength=tex.get("lowfreq", 0.06),
+                )
+                log.append("glyph_line %r width=%d print_texture=on" % (val_s, mask.width))
+            else:
+                if f.get("blur"):
+                    mask = mask.filter(ImageFilter.GaussianBlur(float(f["blur"])))
+                img = paste_mask(img, mask, pos, col, f.get("alpha", 1.0))
+                log.append("glyph_line %r width=%d" % (val_s, mask.width))
 
         elif typ == "qr":
             size = f.get("size", 171)

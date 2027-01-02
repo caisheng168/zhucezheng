@@ -1,0 +1,187 @@
+# -*- coding: utf-8 -*-
+"""从申长雨 2018 版纸质版参考底图提取左上编码文字位图字形。
+
+只使用底图里实际出现的字符；不生成、不借用系统字体补齐未出现的数字/字母。
+本张参考图的编码文字为 ``*TMZC32261326D01T190705*``，缺少数字 4、8，
+因此这两个字符不会生成，后续渲染遇到缺失字符会明确报错。
+
+输出到 ``assets/cert/shenchangyu_2018_paper/glyphs_code/``：
+  PNG（白=墨迹覆盖度）、metrics.json、provenance.json
+"""
+import hashlib
+import json
+import os
+
+import numpy as np
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSET_DIR = os.path.join(ROOT, "assets", "cert", "shenchangyu_2018_paper")
+SRC = os.path.join(ASSET_DIR, "template.jpg")
+OUT = os.path.join(ASSET_DIR, "glyphs_code")
+REF_TEXT = "*TMZC32261326D01T190705*"
+REF_SOURCE_NAME = "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png"
+
+# 编码文字在原图中的行范围与列切分阈值。
+LINE_Y0, LINE_Y1 = 480, 520
+LINE_X0, LINE_X1 = 280, 810
+COL_THRESHOLD = 170
+INK_THRESHOLD_FOR_ROW = 190
+LINE_TOP = 486
+
+# 字符步进按参考票面实测的起点差标定；数字使用固定字格，接近原票面节奏。
+ADVANCES = {
+    "*": 13.0,
+    "T": 24.8,
+    "M": 28.0,
+    "Z": 20.0,
+    "C": 24.0,
+    "D": 25.2,
+}
+DIGIT_CELL = 20.6
+# 参考图中的数字墨迹从字格左侧开始，窄数字（1）右侧留白；
+# render_glyph_line 默认把数字居中到字格，这里显式记录为 left。
+DIGIT_ALIGN = "left"
+
+
+def _column_runs(mask):
+    runs = []
+    start = None
+    for i, occupied in enumerate(mask):
+        if occupied and start is None:
+            start = i
+        elif not occupied and start is not None:
+            runs.append((start, i))
+            start = None
+    if start is not None:
+        runs.append((start, len(mask)))
+    return runs
+
+
+def _extract_alpha(arr, box):
+    x1, y1, x2, y2 = box
+    rgb = arr[y1:y2, x1:x2].astype(np.float32)
+    gray = rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+    bg = float(np.percentile(gray, 92))
+    ink = float(np.percentile(gray, 3))
+    denom = max(1.0, bg - ink)
+    alpha = np.clip((bg - gray) / denom, 0.0, 1.0)
+    # 去掉纸面微灰底色；保留抗锯齿边缘。
+    alpha[alpha < 0.045] = 0.0
+    ys, xs = np.where(alpha > 0.045)
+    if len(xs) == 0:
+        raise RuntimeError("字形框内未检测到墨迹: %r" % (box,))
+    sx1, sx2 = int(xs.min()), int(xs.max()) + 1
+    sy1, sy2 = int(ys.min()), int(ys.max()) + 1
+    return alpha[sy1:sy2, sx1:sx2], (x1 + sx1, y1 + sy1, x1 + sx2, y1 + sy2)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    # 清掉旧字形，避免上次遗留的 4/8 被误用。
+    for name in os.listdir(OUT):
+        if name.endswith(".png") or name in ("metrics.json", "provenance.json"):
+            os.remove(os.path.join(OUT, name))
+
+    im = Image.open(SRC).convert("RGB")
+    arr = np.array(im)
+    gray = arr[..., 0] * 0.299 + arr[..., 1] * 0.587 + arr[..., 2] * 0.114
+    band = gray[LINE_Y0:LINE_Y1, LINE_X0:LINE_X1]
+    col_mask = (band < COL_THRESHOLD).any(axis=0)
+    runs = _column_runs(col_mask)
+    if len(runs) != len(REF_TEXT):
+        raise RuntimeError(
+            "编码文字切分数量不一致：期望 %d 个字符，实际 %d 个（boxes=%r）"
+            % (len(REF_TEXT), len(runs), [(a + LINE_X0, b + LINE_X0) for a, b in runs])
+        )
+
+    occurrences = {}
+    proposed = []
+    for i, ((a, b), ch) in enumerate(zip(runs, REF_TEXT)):
+        x1, x2 = a + LINE_X0, b + LINE_X0
+        rows = np.where((gray[LINE_Y0:LINE_Y1, x1:x2] < INK_THRESHOLD_FOR_ROW).any(axis=1))[0]
+        if not len(rows):
+            raise RuntimeError("字符 %r 第 %d 位没有行墨迹" % (ch, i))
+        y1, y2 = LINE_Y0 + int(rows.min()), LINE_Y0 + int(rows.max()) + 1
+        alpha, tight_box = _extract_alpha(arr, (x1, y1, x2, y2))
+        occurrences.setdefault(ch, []).append((i, tight_box, alpha))
+
+    # 每个字符只取一次出现处，保留扫描原字形；多出现时取墨迹面积较大且不靠边的。
+    chosen = {}
+    for ch, items in occurrences.items():
+        # 选择最靠近中间的首次出现，避免边缘裁切和压缩噪声影响。
+        idx, box, alpha = items[0]
+        if len(items) > 1:
+            # 统一按原 bbox 高度，优先取高度适中且面积大的出现。
+            heights = [it[2].shape[0] for it in items]
+            max_h = max(heights)
+            for it in items:
+                if it[2].shape[0] == max_h:
+                    idx, box, alpha = it
+                    break
+        chosen[ch] = (idx, box, alpha)
+        proposed.append((ch, idx, box, alpha.shape[::-1]))
+
+    for ch, (idx, box, alpha) in chosen.items():
+        fname = "star.png" if ch == "*" else ch + ".png"
+        Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L").save(
+            os.path.join(OUT, fname)
+        )
+
+    advances = dict(ADVANCES)
+    tops = {}
+    files = {}
+    for ch, (idx, box, alpha) in chosen.items():
+        if ch.isdigit():
+            advances[ch] = DIGIT_CELL
+        files[ch] = "star.png" if ch == "*" else ch + ".png"
+        tops[ch] = int(box[1] - LINE_TOP)
+
+    missing_digits = [d for d in "0123456789" if d not in chosen]
+    metrics = {
+        "line_h": 27,
+        "advances": advances,
+        "tops": tops,
+        "files": files,
+        "digit_cell": DIGIT_CELL,
+        "digit_align": DIGIT_ALIGN,
+        "kern": {"1T": -2.0},
+        "missing_digits": missing_digits,
+        "missing_digits_note": "当前参考图编码文字缺少数字 4、8；未用字体替代，遇到缺失字符会报错。",
+        "note": "申长雨2018版纸质版左上编码文字；字符均从 template.jpg 提取，步进和基线按参考票面校准。",
+    }
+    with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as fh:
+        json.dump(metrics, fh, ensure_ascii=False, indent=2)
+
+    src_sha = hashlib.sha256(open(SRC, "rb").read()).hexdigest()
+    provenance = {
+        "source": "assets/cert/shenchangyu_2018_paper/template.jpg",
+        "source_sha256": src_sha,
+        "source_original_name": REF_SOURCE_NAME,
+        "source_size": [im.width, im.height],
+        "reference_text": REF_TEXT,
+        "reference_text_bbox": [295, 486, 793, 513],
+        "line_top": LINE_TOP,
+        "glyphs": {
+            ch: {
+                "occurrence_index": idx,
+                "source_box": list(box),
+                "size": [int(alpha.shape[1]), int(alpha.shape[0])],
+                "file": "star.png" if ch == "*" else ch + ".png",
+            }
+            for ch, (idx, box, alpha) in sorted(chosen.items())
+        },
+        "missing_digits": missing_digits,
+        "note": "仅取实际出现的字符；4、8 缺失，等待清晰参考图补入后再支持。",
+    }
+    with open(os.path.join(OUT, "provenance.json"), "w", encoding="utf-8") as fh:
+        json.dump(provenance, fh, ensure_ascii=False, indent=2)
+
+    print("reference text:", REF_TEXT)
+    print("extracted glyphs:", " ".join(sorted(chosen)))
+    print("missing digits:", "".join(missing_digits) or "none")
+    print("out:", OUT)
+
+
+if __name__ == "__main__":
+    main()

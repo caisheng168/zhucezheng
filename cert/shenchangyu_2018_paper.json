@@ -1,0 +1,68 @@
+{
+  "_comment": "申长雨2018版【纸质版】备用通道（纸质效果，非默认电子版），独立于原电子版模板 cert/42500948.json（assets/cert/template.jpg），不改原电子版。当前只实现并启用区域1：左上PDF417条码+编码文字；其他已确认可改区域尚未进入配置，全部保持参考底图像素，待用户逐区确认后追加。区域1所有编码字符均从参考票面提取为位图，不用字体替换；当前源图只包含 * 0 1 2 3 5 6 7 9 C D M T Z，缺数字 4、8（遇到缺字直接报错，需补参考图后重新提取）。generation_scope=partial，禁止被通用入口当成完整模板直接出图。",
+  "generation_scope": "partial",
+  "variant": "paper",
+  "channel": "paper_backup",
+  "template": "assets/cert/shenchangyu_2018_paper/template.jpg",
+  "output": "assets/cert/out_shenchangyu_2018_paper_region1.png",
+  "quality": 95,
+  "data": {
+    "reg_no": "32261326",
+    "print_code_date": "190705",
+    "pdf417": "B2151TMZC00000032261326ZCZC0100012",
+    "code_text": "*TMZC32261326D01T190705*"
+  },
+  "fields": [
+    {
+      "key": "pdf417",
+      "type": "pdf417",
+      "region": [206, 404, 809, 484],
+      "pos": [213, 410],
+      "size": [589, 66],
+      "columns": 2,
+      "level": 2,
+      "pad": 4,
+      "row_thr": 170,
+      "paper_source": [206, 320, 809, 400],
+      "texture_blur": 2.0,
+      "texture_feather": 3.0,
+      "print_texture": {
+        "enabled": true,
+        "seed": 20270202,
+        "blur": 0.25,
+        "gamma": 0.92,
+        "opacity": 0.98,
+        "halo": 0.03,
+        "edge": 0.06,
+        "grain": 0.12,
+        "noise": 0.03,
+        "lowfreq": 0.04
+      }
+    },
+    {
+      "key": "code_text",
+      "type": "glyph_line",
+      "format": "{value}",
+      "glyph_dir": "assets/cert/shenchangyu_2018_paper/glyphs_code",
+      "region": [286, 480, 804, 523],
+      "pos": [295, 486],
+      "pad": 2,
+      "row_thr": 170,
+      "paper_source": [286, 530, 804, 573],
+      "texture_blur": 2.0,
+      "texture_feather": 3.0,
+      "print_texture": {
+        "enabled": true,
+        "seed": 20270203,
+        "blur": 0.25,
+        "gamma": 0.92,
+        "opacity": 0.97,
+        "halo": 0.04,
+        "edge": 0.07,
+        "grain": 0.14,
+        "noise": 0.04,
+        "lowfreq": 0.05
+      }
+    }
+  ]
+}

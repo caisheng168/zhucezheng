@@ -1,5 +1,5 @@
 {
- "_comment": "完整(full)注册证版式配置：申长雨签发，当前 V5/V5.1/V6 共用，V7 署名变化尚未单独拆分配置。底图固定，默认输出 assets/cert/out_v3.jpg；实际出图由 cert_from_regno.py 传入 JSON 数据并覆盖输出路径。软件化备注：字段坐标/字体已标定，版本差异需补版本级配置。",
+ "_comment": "【电子版】完整(full)注册证版式配置：申长雨签发，当前 V5/V5.1/V6 共用，V7 署名变化尚未单独拆分配置；本配置是默认电子版效果，保持原样。不参与纸质版备用通道替换；纸质版备用通道独立配置见 cert/shenchangyu_2018_paper.json。底图固定，默认输出 assets/cert/out_v3.jpg；实际出图由 cert_from_regno.py 传入 JSON 数据并覆盖输出路径。软件化备注：字段坐标/字体已标定，版本差异需补版本级配置。",
  "generation_scope": "full",
  "template": "assets/cert/template.jpg",
  "output": "assets/cert/out_v3.jpg",
