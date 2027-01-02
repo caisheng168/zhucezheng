@@ -2,6 +2,24 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 统一纸质版区域1字母和数字上下双边对齐
+
+### 问题与目标
+- 底部对齐完成后，各字母和数字的字形高度仍不一致：`T、M、Z、4` 为 24px，`C` 为 26px，其余为 25px，直接按各自高度贴放会让顶部错开约 2px。
+- 本次在保持参考字形轮廓、来源、宽度、左右间距和打印质感不变的前提下，将字母和数字统一到 25px 高，同时锁定顶行 `1`、底行 `25`，实现上下双边对齐；两端星号仍保留参考票面原位置，不参与字母数字对齐。
+
+### 变更内容
+- `tools/extract_shen2018_paper_code_glyphs.py` 新增 `TARGET_GLYPH_HEIGHT=25`、`BASELINE_TOP=1`，在 `_normalize_glyph_height()` 中清除顶部/底部最大 alpha 小于 `0.15` 的极弱灰边行，再以 `LANCZOS` 仅做 1px 级别的纵向归一；归一后附加轻度 `UnsharpMask(radius=0.5, percent=60, threshold=0)` 抵消重采样软化。
+- `tops` 统一固定为 `BASELINE_TOP=1`，`line_h=27`、数字高度 25px、底行 `25` 不变；所有字母和数字（含原本已是 25px 的字形）都走同一套归一流程。
+- `4`、`8` 补充字形保留此前的锐化/色阶精修；`8` 裁除顶部极弱灰边后由 24px 归一至 25px，顶边清晰且不再出现 1px 空档。宽度、`digit_cell=20.6`、`digit_align=left`、`kern={"1T":-2.0}` 及打印质感参数均未改变。
+- `metrics.json` 增加 `letter_digit_height=25`、`baseline_top=1`；`provenance.json` 记录原始/最终尺寸、`height_aligned`、`height_normalization`（目标高度、弱行阈值、重采样方式和轻度锐化参数）。
+
+### 验证结果
+- 重新提取输出 `missing digits: none`，所有字母和数字的顶部墨迹行均为 1、底部墨迹行均为 25。
+- 实际渲染后按列测量：32261326 样张与 06 补充票面测试文字 `*TMZC34630637D01T190802*` 的字母和数字顶部像素行均为 `y=487`、底部均为 `y=511`；两端星号保持 `y=488..500`。
+- 两个测试条的 PDF417 均可解码为对应内容，32261326 原样张差异仍仅限区域1（bbox `(202,400)-(813,525)`），其他区域未动。
+- 已更新 `assets/cert/shenchangyu_2018_paper/compare_baseline.png`、`compare_4_8.png`、`_region1_baseline_check.png`；`python -m py_compile tools/extract_shen2018_paper_code_glyphs.py` 通过。
+
 ## 2027-01-02 — 统一纸质版区域1字母和数字底部对齐
 
 ### 问题与目标

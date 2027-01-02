@@ -31,8 +31,11 @@ SUPP_SOURCE_NAME = "06_2018版_第34630637号_麻小野_局长_注册日期2019-
 SUPP_CROP_ORIGINAL_BOX = (300, 460, 850, 510)
 SUPP_LINE_Y0, SUPP_LINE_Y1 = 8, 42
 SUPP_LINE_TOP = 11  # 原图文字行顶部 471 相对裁切顶部 460 的偏移
-# 票面扫描存在轻微倾斜，原字形底部并不完全齐平；输出统一把所有字母和
-# 数字的最后一行墨迹对齐到该行号（0 基），避免 C 下沉、部分数字上浮。
+# 票面扫描存在轻微倾斜，原字形顶部/底部并不完全齐平；输出把所有字母和
+# 数字统一到 25px 高，并将墨迹顶行对齐到 1、底行对齐到 25（0 基），
+# 同时保证上下两条对齐线；星号保留参考票面位置，不参与对齐。
+TARGET_GLYPH_HEIGHT = 25
+BASELINE_TOP = 1
 BASELINE_BOTTOM = 25
 # 06 参考图的编码文字比主参考图略软；4、8 仅做扫描锐化与色阶收紧，
 # 用来匹配主参考图数字的边缘锐度、中间灰占比和墨量，不改变来源字形。
@@ -111,6 +114,25 @@ def _refine_supplemental_alpha(alpha):
     return arr
 
 
+def _normalize_glyph_height(alpha, target_height=TARGET_GLYPH_HEIGHT):
+    """只做 1px 级别的纵向高度归一，保证字母和数字上下边同时对齐。"""
+    # 去掉锐化后仅剩的极弱灰边行，否则 8 顶部会留下 1px 视觉空档。
+    row_strength = alpha.max(axis=1)
+    valid_rows = np.where(row_strength >= 0.15)[0]
+    if len(valid_rows):
+        alpha = alpha[int(valid_rows.min()):int(valid_rows.max()) + 1]
+    height, width = alpha.shape
+    if height == target_height:
+        return alpha
+    image = Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L")
+    image = image.resize((int(width), int(target_height)), Image.LANCZOS)
+    # 抵消 1px 纵向重采样带来的轻微软化，保持与未重采样字形一致的锐度。
+    image = image.filter(ImageFilter.UnsharpMask(radius=0.5, percent=60, threshold=0))
+    arr = np.asarray(image, dtype=np.float32) / 255.0
+    arr[arr < 0.02] = 0.0
+    return arr
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     # 清掉旧字形，避免上次遗留的 4/8 被误用。
@@ -184,6 +206,15 @@ def main():
         chosen[ch] = (idx, box, alpha)
         proposed.append((ch, idx, box, alpha.shape[::-1]))
 
+    # 记录原始提取尺寸；字母和数字随后归一为统一高度，星号保持原样。
+    source_sizes = {
+        ch: (int(alpha.shape[1]), int(alpha.shape[0]))
+        for ch, (idx, box, alpha) in chosen.items()
+    }
+    for ch, (idx, box, alpha) in list(chosen.items()):
+        if ch.isalnum():
+            chosen[ch] = (idx, box, _normalize_glyph_height(alpha))
+
     for ch, (idx, box, alpha) in chosen.items():
         fname = "star.png" if ch == "*" else ch + ".png"
         Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L").save(
@@ -198,14 +229,22 @@ def main():
             advances[ch] = DIGIT_CELL
         files[ch] = "star.png" if ch == "*" else ch + ".png"
         if ch.isalnum():
-            # 字母和数字统一按底部对齐，top 由字形高度反推，保证同一条底线。
+            # 字母和数字统一高度后，同时锁定顶行1、底行25。
             tops[ch] = BASELINE_BOTTOM + 1 - int(alpha.shape[0])
+            if tops[ch] != BASELINE_TOP:
+                raise RuntimeError(
+                    "字母数字高度归一失败：%r 高度=%d，预期顶行=%d"
+                    % (ch, int(alpha.shape[0]), BASELINE_TOP)
+                )
         else:
             tops[ch] = int(box[1] - LINE_TOP)
 
     missing_digits = [d for d in "0123456789" if d not in chosen]
     metrics = {
         "line_h": 27,
+        "letter_digit_height": TARGET_GLYPH_HEIGHT,
+        "baseline_top": BASELINE_TOP,
+        "baseline_bottom": BASELINE_BOTTOM,
         "advances": advances,
         "tops": tops,
         "files": files,
@@ -214,7 +253,7 @@ def main():
         "kern": {"1T": -2.0},
         "missing_digits": missing_digits,
         "missing_digits_note": "主参考图缺 4、8，已从 06 参考票面 glyphs_code 提取并补入；仍遇到未出现字符会报错，不用字体替代。",
-        "note": "申长雨2018版纸质版左上编码文字；字符均从参考票面提取，4、8 来自补充票面 34630637，步进和基线按参考票面校准。",
+        "note": "申长雨2018版纸质版左上编码文字；字符均从参考票面提取，4、8 来自补充票面 34630637；字母和数字统一25px高，顶行1/底行25对齐，星号保留原票面位置。",
     }
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as fh:
         json.dump(metrics, fh, ensure_ascii=False, indent=2)
@@ -229,14 +268,27 @@ def main():
         "reference_text": REF_TEXT,
         "reference_text_bbox": [295, 486, 793, 513],
         "line_top": LINE_TOP,
+        "letter_digit_height": TARGET_GLYPH_HEIGHT,
+        "baseline_top": BASELINE_TOP,
         "baseline_bottom": BASELINE_BOTTOM,
-        "alignment_note": "字母与数字统一按底部墨迹对齐到底行25；星号保留参考票面的顶部位置，不参与基线对齐。",
+        "alignment_note": "字母与数字统一为25px高，墨迹顶行对齐到1、底行对齐到25；星号保留参考票面位置，不参与上下对齐。",
+        "height_normalization": {
+            "target_height": TARGET_GLYPH_HEIGHT,
+            "weak_row_threshold": 0.15,
+            "resample": "LANCZOS",
+            "post_sharpen": {"radius": 0.5, "percent": 60},
+            "note": "清除顶部/底部极弱灰边后纵向归一到25px；仅1px级别调整，不改变字体来源和字符宽度",
+        },
         "glyphs": {
             ch: {
                 "occurrence_index": idx,
                 "source": "supplemental_06" if ch in supp_chosen else "template.jpg",
                 "source_box": list(box),
+                "source_size": list(source_sizes[ch]),
                 "size": [int(alpha.shape[1]), int(alpha.shape[0])],
+                "height_aligned": bool(ch.isalnum()),
+                "top_in_line": tops[ch],
+                "bottom_in_line": tops[ch] + int(alpha.shape[0]) - 1,
                 "file": "star.png" if ch == "*" else ch + ".png",
             }
             for ch, (idx, box, alpha) in sorted(chosen.items())
@@ -266,7 +318,9 @@ def main():
                         int(box[2] + SUPP_CROP_ORIGINAL_BOX[0]),
                         int(box[3] + SUPP_CROP_ORIGINAL_BOX[1]),
                     ],
-                    "size": [int(alpha.shape[1]), int(alpha.shape[0])],
+                    "source_size": [int(alpha.shape[1]), int(alpha.shape[0])],
+                    "size": [int(chosen[ch][2].shape[1]), int(chosen[ch][2].shape[0])],
+                    "normalized_top": BASELINE_TOP,
                     "normalized_bottom": BASELINE_BOTTOM,
                     "top_in_line": tops[ch],
                 }

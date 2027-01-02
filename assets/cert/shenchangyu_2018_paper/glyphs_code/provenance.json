@@ -14,8 +14,20 @@
     513
   ],
   "line_top": 486,
+  "letter_digit_height": 25,
+  "baseline_top": 1,
   "baseline_bottom": 25,
-  "alignment_note": "字母与数字统一按底部墨迹对齐到底行25；星号保留参考票面的顶部位置，不参与基线对齐。",
+  "alignment_note": "字母与数字统一为25px高，墨迹顶行对齐到1、底行对齐到25；星号保留参考票面位置，不参与上下对齐。",
+  "height_normalization": {
+    "target_height": 25,
+    "weak_row_threshold": 0.15,
+    "resample": "LANCZOS",
+    "post_sharpen": {
+      "radius": 0.5,
+      "percent": 60
+    },
+    "note": "清除顶部/底部极弱灰边后纵向归一到25px；仅1px级别调整，不改变字体来源和字符宽度"
+  },
   "glyphs": {
     "*": {
       "occurrence_index": 0,
@@ -26,10 +38,17 @@
         307,
         501
       ],
+      "source_size": [
+        12,
+        13
+      ],
       "size": [
         12,
         13
       ],
+      "height_aligned": false,
+      "top_in_line": 2,
+      "bottom_in_line": 14,
       "file": "star.png"
     },
     "0": {
@@ -41,10 +60,17 @@
         718,
         511
       ],
+      "source_size": [
+        19,
+        25
+      ],
       "size": [
         19,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "0.png"
     },
     "1": {
@@ -56,10 +82,17 @@
         503,
         512
       ],
+      "source_size": [
+        15,
+        25
+      ],
       "size": [
         15,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "1.png"
     },
     "2": {
@@ -71,10 +104,17 @@
         440,
         512
       ],
+      "source_size": [
+        16,
+        25
+      ],
       "size": [
         16,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "2.png"
     },
     "3": {
@@ -86,10 +126,17 @@
         420,
         512
       ],
+      "source_size": [
+        16,
+        25
+      ],
       "size": [
         16,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "3.png"
     },
     "4": {
@@ -101,10 +148,17 @@
         187,
         38
       ],
-      "size": [
+      "source_size": [
         17,
         24
       ],
+      "size": [
+        17,
+        25
+      ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "4.png"
     },
     "5": {
@@ -116,10 +170,17 @@
         778,
         511
       ],
+      "source_size": [
+        15,
+        25
+      ],
       "size": [
         15,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "5.png"
     },
     "6": {
@@ -131,10 +192,17 @@
         483,
         512
       ],
+      "source_size": [
+        18,
+        25
+      ],
       "size": [
         18,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "6.png"
     },
     "7": {
@@ -146,10 +214,17 @@
         738,
         511
       ],
+      "source_size": [
+        16,
+        25
+      ],
       "size": [
         16,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "7.png"
     },
     "8": {
@@ -161,10 +236,17 @@
         483,
         36
       ],
+      "source_size": [
+        17,
+        25
+      ],
       "size": [
         17,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "8.png"
     },
     "9": {
@@ -176,10 +258,17 @@
         696,
         511
       ],
+      "source_size": [
+        17,
+        25
+      ],
       "size": [
         17,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "9.png"
     },
     "C": {
@@ -191,10 +280,17 @@
         401,
         513
       ],
-      "size": [
+      "source_size": [
         21,
         26
       ],
+      "size": [
+        21,
+        25
+      ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "C.png"
     },
     "D": {
@@ -206,10 +302,17 @@
         592,
         512
       ],
+      "source_size": [
+        22,
+        25
+      ],
       "size": [
         22,
         25
       ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "D.png"
     },
     "M": {
@@ -221,10 +324,17 @@
         357,
         512
       ],
-      "size": [
+      "source_size": [
         25,
         24
       ],
+      "size": [
+        25,
+        25
+      ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "M.png"
     },
     "T": {
@@ -236,10 +346,17 @@
         331,
         512
       ],
-      "size": [
+      "source_size": [
         23,
         24
       ],
+      "size": [
+        23,
+        25
+      ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "T.png"
     },
     "Z": {
@@ -251,10 +368,17 @@
         378,
         512
       ],
-      "size": [
+      "source_size": [
         18,
         24
       ],
+      "size": [
+        18,
+        25
+      ],
+      "height_aligned": true,
+      "top_in_line": 1,
+      "bottom_in_line": 25,
       "file": "Z.png"
     }
   },
@@ -298,12 +422,17 @@
           487,
           498
         ],
-        "size": [
+        "source_size": [
           17,
           24
         ],
+        "size": [
+          17,
+          25
+        ],
+        "normalized_top": 1,
         "normalized_bottom": 25,
-        "top_in_line": 2
+        "top_in_line": 1
       },
       "8": {
         "occurrence_index": 20,
@@ -319,10 +448,15 @@
           783,
           496
         ],
+        "source_size": [
+          17,
+          25
+        ],
         "size": [
           17,
           25
         ],
+        "normalized_top": 1,
         "normalized_bottom": 25,
         "top_in_line": 1
       }
