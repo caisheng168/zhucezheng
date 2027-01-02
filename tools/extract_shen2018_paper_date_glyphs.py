@@ -2,9 +2,10 @@
 """从申长雨 2018 版纸质版参考票日期行提取数字位图字形。
 
 日期数字与会标题/正文的宋体数字不是同一套字形（日期为西文衬线数字），因此
-从纸质票面日期行提取位图，不使用系统字体替代。主参考 05 提供 0/1/2/6/7/9，
-补充参考 03 提供 4/3（2019年04月14日、2029年04月13日），01 提供 8。
-现有纸质参考票日期中没有数字 5，脚本记录 missing_digits；替换时只要求目标日期
+从票面日期行提取位图，不使用系统字体替代。主参考 05 提供 0/1/2/6/7/9，
+01 提供 8；3/4 原纸质补充票 03 扫描偏软，改用高清晰参考票 09
+（2021年03月14日、2031年03月13日）同款西文衬线日期字形，保证轮廓清晰。
+现有参考票日期中没有数字 5，脚本记录 missing_digits；替换时只要求目标日期
 需要的字形齐全，缺失会直接报错。
 
 输出到 assets/cert/shenchangyu_2018_paper/glyphs_date/（PNG+metrics+provenance）。
@@ -42,14 +43,14 @@ SOURCES = {
             ("9", (471, 75, 495, 120)),
         ],
     },
-    "03": {
-        "file": "03_date_line.png",
-        "original_name": "03_2018版_第32105085号_茶语岁月_局长_注册日期2019-04-14_带二维码.png",
-        "alpha_floor": 0.17,
-        "refine": True,
+    "09": {
+        "file": "09_date_line.png",
+        "original_name": "09_电子证2021_第47691131号_宁夏职业技术学院_局长_注册日期2021-03-14_09类.png",
+        "crop_box_original": (480, 2780, 1750, 2870),
+        "alpha_floor": 0.12,
         "digits": [
-            ("4", (546, 45, 570, 100)),
-            ("3", (1418, 40, 1444, 95)),
+            ("4", (347, 30, 375, 75)),
+            ("3", (240, 30, 267, 75)),
         ],
     },
     "01": {
@@ -64,7 +65,7 @@ SOURCES = {
 }
 
 # 每个数字固定的取字来源与出现序号；目标日期 2024/09/07、2034/09/06 需要
-# 0/2/3/4/6/7/9，全部可从纸质参考票取得。
+# 0/2/3/4/6/7/9；3/4 改用09高清晰参考票日期行字形，避免03扫描模糊。
 SELECTION = {
     "0": ("05", 0),
     "1": ("05", 1),
@@ -72,8 +73,8 @@ SELECTION = {
     "6": ("05", 3),
     "7": ("05", 4),
     "9": ("05", 5),
-    "4": ("03", 0),
-    "3": ("03", 1),
+    "4": ("09", 0),
+    "3": ("09", 1),
     "8": ("01", 0),
 }
 
@@ -128,9 +129,9 @@ def main():
     for source_id, source in SOURCES.items():
         path = os.path.join(REFS_DIR, source["file"])
         rgb = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
-        # 03/01 是彩色扫描，彩边会让灰度提取出现重影；取三通道最大值作为亮度，
+        # 01 是彩色扫描，彩边会让灰度提取出现重影；取三通道最大值作为亮度，
         # 只有三通道都足够暗的像素才算墨迹，可压掉彩边同时保留黑字主体。
-        gray = rgb.max(axis=2) if source_id in ("03", "01") else \
+        gray = rgb.max(axis=2) if source_id == "01" else \
             (rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114)
         items = []
         for char, box in source["digits"]:
@@ -178,8 +179,8 @@ def main():
         "digit_align": "center",
         "files": {d: d + ".png" for d in sorted(chosen)},
         "missing_digits": missing,
-        "note": "申长雨2018版纸质版日期行西文衬线数字；05提供0/1/2/6/7/9，03提供4/3，01提供8；"
-                "统一36px高、顶部1/底部36对齐；未用系统字体；当前纸质参考日期无数字5。",
+        "note": "申长雨2018版纸质版日期行西文衬线数字；05提供0/1/2/6/7/9，09提供清晰的3/4，01提供8；"
+                "统一36px高、顶部1/底部36对齐；未用系统字体；当前参考日期行无数字5。",
     }
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(metrics, fh, ensure_ascii=False, indent=2)
@@ -187,10 +188,11 @@ def main():
     source_records = {}
     for source_id, source in SOURCES.items():
         path = os.path.join(REFS_DIR, source["file"])
+        crop_box = source.get("crop_box_original", CROP_BOX_ORIGINAL)
         source_records[source_id] = {
             "file": os.path.relpath(path, ROOT).replace("\\", "/"),
             "original_name": source["original_name"],
-            "crop_box_original": list(CROP_BOX_ORIGINAL),
+            "crop_box_original": list(crop_box),
             "source_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
             "alpha_floor": source["alpha_floor"],
             "refined": bool(source.get("refine")),
@@ -201,16 +203,17 @@ def main():
                 "unsharp_percent": 100,
                 "levels_black": 0.25,
                 "levels_white": 0.85,
-                "color_handling": "03/01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影",
+                "color_handling": "01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影",
             }
 
     glyph_records = {}
     for digit, item in chosen.items():
         src = item["source_item"]
+        crop_box = SOURCES[item["source_id"]].get("crop_box_original", CROP_BOX_ORIGINAL)
         glyph_records[digit] = {
             "source_id": item["source_id"],
             "source_box": src["box"],
-            "source_box_original": [src["box"][i] + CROP_BOX_ORIGINAL[i % 2] for i in range(4)],
+            "source_box_original": [src["box"][i] + crop_box[i % 2] for i in range(4)],
             "source_size": src["source_size"],
             "size": [int(item["alpha"].shape[1]), int(item["alpha"].shape[0])],
             "top_in_line": BASELINE_TOP,
@@ -221,7 +224,7 @@ def main():
         }
 
     provenance = {
-        "reference_type": "申长雨2018版纸质版日期行数字（年/月/日）",
+        "reference_type": "申长雨2018版纸质版日期行数字（年/月/日）；3/4取09高清晰参考票日期行",
         "sources": source_records,
         "glyphs": glyph_records,
         "missing_digits": missing,
@@ -235,8 +238,8 @@ def main():
             "post_sharpen": {"radius": 0.5, "percent": 60},
             "note": "清除极弱灰边后做1px级纵向归一到36px，不改变字符宽度和来源；保留自然宽窄，在固定槽位内居中。",
         },
-        "note": "日期数字从2018纸质票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，03提供4/3，01提供8；"
-                "03/01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前纸质参考日期无数字5，后续遇到含5日期需补清晰纸质参考。",
+        "note": "日期数字从票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，09提供清晰3/4，01提供8；"
+                "09提供高清晰西文衬线3/4以替代偏软的03扫描字形；01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前参考日期行无数字5，后续遇到含5日期需补清晰参考。",
     }
     with open(os.path.join(OUT, "provenance.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(provenance, fh, ensure_ascii=False, indent=2)

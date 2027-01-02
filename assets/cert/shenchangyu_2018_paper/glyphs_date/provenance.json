@@ -1,5 +1,5 @@
 {
-  "reference_type": "申长雨2018版纸质版日期行数字（年/月/日）",
+  "reference_type": "申长雨2018版纸质版日期行数字（年/月/日）；3/4取09高清晰参考票日期行",
   "sources": {
     "05": {
       "file": "assets/cert/shenchangyu_2018_paper/refs/05_date_line.png",
@@ -14,25 +14,18 @@
       "alpha_floor": 0.065,
       "refined": false
     },
-    "03": {
-      "file": "assets/cert/shenchangyu_2018_paper/refs/03_date_line.png",
-      "original_name": "03_2018版_第32105085号_茶语岁月_局长_注册日期2019-04-14_带二维码.png",
+    "09": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/09_date_line.png",
+      "original_name": "09_电子证2021_第47691131号_宁夏职业技术学院_局长_注册日期2021-03-14_09类.png",
       "crop_box_original": [
-        170,
+        480,
         2780,
-        2280,
-        2960
+        1750,
+        2870
       ],
-      "source_sha256": "f53b7f3f844397a25d36821a4959d75309398e174baa1f22129a6554689c83a1",
-      "alpha_floor": 0.17,
-      "refined": true,
-      "clarity_refinement": {
-        "unsharp_radius": 0.6,
-        "unsharp_percent": 100,
-        "levels_black": 0.25,
-        "levels_white": 0.85,
-        "color_handling": "03/01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影"
-      }
+      "source_sha256": "66152b1ecb3f997cbfbe8924e8ebc6793ce87e75188a076734df374bcb77428f",
+      "alpha_floor": 0.12,
+      "refined": false
     },
     "01": {
       "file": "assets/cert/shenchangyu_2018_paper/refs/01_date_line.png",
@@ -51,7 +44,7 @@
         "unsharp_percent": 100,
         "levels_black": 0.25,
         "levels_white": 0.85,
-        "color_handling": "03/01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影"
+        "color_handling": "01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影"
       }
     }
   },
@@ -225,22 +218,22 @@
       "file": "9.png"
     },
     "4": {
-      "source_id": "03",
+      "source_id": "09",
       "source_box": [
-        546,
-        49,
-        570,
-        87
+        348,
+        33,
+        372,
+        69
       ],
       "source_box_original": [
-        716,
-        2829,
-        740,
-        2867
+        828,
+        2813,
+        852,
+        2849
       ],
       "source_size": [
         24,
-        38
+        36
       ],
       "size": [
         24,
@@ -249,35 +242,35 @@
       "top_in_line": 1,
       "bottom_in_line": 36,
       "height_aligned": true,
-      "refined": true,
+      "refined": false,
       "file": "4.png"
     },
     "3": {
-      "source_id": "03",
+      "source_id": "09",
       "source_box": [
-        1419,
-        44,
-        1443,
-        83
+        240,
+        30,
+        265,
+        69
       ],
       "source_box_original": [
-        1589,
-        2824,
-        1613,
-        2863
+        720,
+        2810,
+        745,
+        2849
       ],
       "source_size": [
-        24,
+        25,
         39
       ],
       "size": [
-        24,
+        25,
         36
       ],
       "top_in_line": 1,
       "bottom_in_line": 36,
       "height_aligned": true,
-      "refined": true,
+      "refined": false,
       "file": "3.png"
     },
     "8": {
@@ -325,5 +318,5 @@
     },
     "note": "清除极弱灰边后做1px级纵向归一到36px，不改变字符宽度和来源；保留自然宽窄，在固定槽位内居中。"
   },
-  "note": "日期数字从2018纸质票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，03提供4/3，01提供8；03/01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前纸质参考日期无数字5，后续遇到含5日期需补清晰纸质参考。"
+  "note": "日期数字从票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，09提供清晰3/4，01提供8；09提供高清晰西文衬线3/4以替代偏软的03扫描字形；01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前参考日期行无数字5，后续遇到含5日期需补清晰参考。"
 }
