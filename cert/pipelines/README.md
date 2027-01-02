@@ -3,7 +3,7 @@
 `index.json` 是软件化前的能力清单和/或管线描述，不是自动执行器。当前存在三类条目：
 
 1. **通用配置管线**（`status: available`）：`cert_from_regno.py` → `cert_templates.resolve_format()` → `cert_gen.build()`。适合已登记的完整模板配置。
-2. **专用原型管线**（`status: prototype`）：包括许瑞表 V2 旧版（4570381 样本，由 `tools/replace_xu2011_*.py` 串联，`cert/xu_ruibiao_2011.json` 只覆盖区域一/二并标记 `generation_scope=partial`），以及申长雨2018版**纸质版备用通道**（32261326 样张，`cert/shenchangyu_2018_paper.json`，当前区域1+3，`paper_backup`，与默认电子版 `cert/42500948.json` 相互独立）。
+2. **专用原型管线**（`status: prototype`）：包括许瑞表 V2 旧版（4570381 样本，由 `tools/replace_xu2011_*.py` 串联，`cert/xu_ruibiao_2011.json` 只覆盖区域一/二并标记 `generation_scope=partial`），以及申长雨2018版**纸质版备用通道**（32261326 样张，`cert/shenchangyu_2018_paper.json`，当前区域1+3+5，`paper_backup`，与默认电子版 `cert/42500948.json` 相互独立）。
 3. **占位条目**（`status: placeholder`）：仅有文档类型与用途说明，无配置、无步骤，不参与出图；当前为`商标变更证明`（`doc_type=change`）。
 
 ## 字段约定

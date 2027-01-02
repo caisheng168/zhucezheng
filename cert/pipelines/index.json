@@ -28,7 +28,7 @@
     },
     {
       "id": "shen_changyu_2018_paper_backup_region1_32261326",
-      "name": "申长雨2018版纸质版备用通道（样张：区域1+3）",
+      "name": "申长雨2018版纸质版备用通道（样张：区域1+3+5）",
       "doc_type": "registration",
       "version_ids": ["V5.1"],
       "config": "cert/shenchangyu_2018_paper.json",
@@ -43,7 +43,7 @@
         "print_date": "2019-06-07",
         "base": "assets/cert/shenchangyu_2018_paper/template.jpg",
         "reference": "E:\\BaiduSyncdisk\\新建文件夹\\商标注册证签发局长\\申长雨商标注册证\\高清整页\\05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
-        "output": "assets/cert/out_shenchangyu_2018_paper_region3.png"
+        "output": "assets/cert/out_shenchangyu_2018_paper_region5.png"
       },
       "steps": [
         {
@@ -57,10 +57,16 @@
           "kind": "generic_config",
           "script": "tools/cert_gen.py",
           "note": "渲染右上注册号数字（保留第/号原像素）；数字0-9全部从2018纸质票面提取位图（05主参考1/2/3/6，04补7，06补4/0，01补5/8/9），统一42px高、顶部1/底部42，固定字格30.5px居中，center_box适配不同位数并保留打印质感；不使用字体替换。"
+        },
+        {
+          "id": "replace_region5_logo",
+          "kind": "dedicated_script",
+          "script": "tools/replace_shen2018_paper_logo.py",
+          "note": "区域5中央商标图样替换：输入区域3输出，用调和纸面清理旧“抱汁汁”，贴入注册号76915744官方“赖茅”横向LOGO（来源与参数见 logo_76915744_provenance.json），保留打印质感；其他区域不动。"
         }
       ],
       "gaps": [
-        "当前为区域1+3样张，尚未覆盖其他可修改区域；generation_scope=partial，不可被默认电子版入口调用",
+        "当前为区域1+3+5样张，尚未覆盖其他可修改区域；generation_scope=partial，不可被默认电子版入口调用",
         "尚未封装为参数化一键入口，文件坐标/字形参数为32261326样张固化"
       ]
     },

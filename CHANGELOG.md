@@ -2,6 +2,20 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 新增纸质版区域5（中央商标图样，注册号76915744官方赖茅LOGO）
+
+### 变更内容
+- 新增专用脚本 `tools/replace_shen2018_paper_logo.py`：在区域3输出 `assets/cert/out_shenchangyu_2018_paper_region3.png` 上只替换区域5中央旧“抱汁汁”LOGO，输出 `assets/cert/out_shenchangyu_2018_paper_region5.png`；其他区域像素保持不变。
+- 通过 `tools/cert_from_regno.py` 旧库查询到注册号 `76915744` 记录：商标名称“赖茅”，类别33，注册日期2024-09-07，有效期至2034-09-06，打印日期2024-10-08，tmUrl `/group3/M00/D4/CC/CgoEXGXdqoeAYGK_AABh36Yh5Vk947.jpg`；下载官方图样保存为 `assets/cert/shenchangyu_2018_paper/logo_76915744.jpg`（945×591，SHA256 d0c937906b40b88a28c0d20d845c32ac5a2114f71d053c394f6ea17b5e54690f），来源元数据写入 `logo_76915744.json`。
+- 纸张清理：目标区域 `[900,1210,1540,1500]`，同高度空白纸纹来源 `[300,1210,940,1500]`；复用调和纸面重建+羽化逻辑清除旧LOGO，避免矩形补丁。
+- 新LOGO按官方图样墨迹 alpha 提取并缩放为 `540×250`，中心 `(1213,1349)`、左上位置 `(943,1224)`，墨色 `(30,30,30)`；接入打印质感参数：`seed=20270205, blur=0.35, gamma=0.92, opacity=0.97, halo=0.04, edge=0.07, grain=0.12, noise=0.03, lowfreq=0.035`。
+- 已生成 `logo_76915744_provenance.json` 记录来源、图样哈希、裁框、清理区、目标尺寸/位置、打印参数和diff范围；更新模板注释、管线索引（增加区域5步骤）、README与模板文档；模板继续 `generation_scope=partial`，不修改原电子版配置和输出。
+
+### 验证结果
+- 新输出 `assets/cert/out_shenchangyu_2018_paper_region5.png` 尺寸 `2480×3507`，PDF417 仍解码为 `B2151TMZC00000032261326ZCZC0100012`。
+- 与区域3输出差异 bbox 仅 `[(920,1215)-(1540,1500)]`（清理区与旧LOGO范围）；除区域5外未改动。
+- 已生成 `assets/cert/shenchangyu_2018_paper/compare_logo_76915744.png`、`full_region5_preview.jpg`。
+
 ## 2027-01-02 — 新增纸质版区域3（右上注册号）位图数字字形
 
 ### 变更内容

@@ -1,0 +1,17 @@
+{
+  "reg_no": "76915744",
+  "tm_name": "赖茅",
+  "tm_type": "P",
+  "class": "33",
+  "reg_date": "2024-09-07",
+  "end_date": "2034-09-06",
+  "print_date": "2024-10-08",
+  "tm_url": "/group3/M00/D4/CC/CgoEXGXdqoeAYGK_AABh36Yh5Vk947.jpg",
+  "source": "旧库 fetch_old(76915744).tmUrl 对应官方图样下载",
+  "logo_file": "assets\\cert\\shenchangyu_2018_paper\\logo_76915744.jpg",
+  "sha256": "d0c937906b40b88a28c0d20d845c32ac5a2114f71d053c394f6ea17b5e54690f",
+  "original_size": [
+    945,
+    591
+  ]
+}

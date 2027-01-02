@@ -1,0 +1,87 @@
+{
+  "region_id": 5,
+  "reg_no": "76915744",
+  "tm_name": "赖茅",
+  "logo_file": "assets/cert/shenchangyu_2018_paper/logo_76915744.jpg",
+  "logo_sha256": "d0c937906b40b88a28c0d20d845c32ac5a2114f71d053c394f6ea17b5e54690f",
+  "logo_source": {
+    "reg_no": "76915744",
+    "tm_name": "赖茅",
+    "tm_type": "P",
+    "class": "33",
+    "reg_date": "2024-09-07",
+    "end_date": "2034-09-06",
+    "print_date": "2024-10-08",
+    "tm_url": "/group3/M00/D4/CC/CgoEXGXdqoeAYGK_AABh36Yh5Vk947.jpg",
+    "source": "旧库 fetch_old(76915744).tmUrl 对应官方图样下载",
+    "logo_file": "assets\\cert\\shenchangyu_2018_paper\\logo_76915744.jpg",
+    "sha256": "d0c937906b40b88a28c0d20d845c32ac5a2114f71d053c394f6ea17b5e54690f",
+    "original_size": [
+      945,
+      591
+    ]
+  },
+  "logo_ink_bbox_in_source": [
+    167,
+    154,
+    777,
+    436
+  ],
+  "logo_cropped_size": [
+    610,
+    282
+  ],
+  "clean_region": [
+    900,
+    1210,
+    1540,
+    1500
+  ],
+  "texture_source": [
+    300,
+    1210,
+    940,
+    1500
+  ],
+  "center": [
+    1213,
+    1349
+  ],
+  "target_size": [
+    540,
+    250
+  ],
+  "position": [
+    943,
+    1224
+  ],
+  "ink_color": [
+    30,
+    30,
+    30
+  ],
+  "print_texture": {
+    "seed": 20270205,
+    "blur": 0.35,
+    "gamma": 0.92,
+    "opacity": 0.97,
+    "halo": 0.04,
+    "edge": 0.07,
+    "grain_strength": 0.12,
+    "noise_strength": 0.03,
+    "lowfreq_strength": 0.035
+  },
+  "diff_bbox": [
+    920,
+    1215,
+    1540,
+    1500
+  ],
+  "clean_diff_bbox": [
+    920,
+    1215,
+    1540,
+    1500
+  ],
+  "note": "只替换区域5中央旧LOGO并清理纸面；其他区域保持原像素。官方图样来自旧库记录76915744.tmUrl；纸面低频用调和方法重建并叠加同高度空白纸纹，LOGO接入打印质感。"
+}
