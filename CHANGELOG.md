@@ -2,6 +2,18 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 申长雨V5.1注册证默认出纸质版，电子版改为备选
+
+### 通道切换
+- `cert_from_regno.py` 匹配到申长雨 V5.1 注册证时，默认直接调用 `tools/build_shen2018_paper_full.py` 出2018版纸质版完整整证（输出目录 `assets/cert/shenchangyu_2018_paper/`）；日志明确打印 `[通道] 申长雨默认纸质版；电子版可作为备选（--electronic）` 和提示。
+- 新增互斥参数 `--electronic`（电子版备选，使用 `cert/42500948.json`）与 `--paper`（强制纸质版；非申长雨或未配置纸质版版式时报错）。申长雨 V5/V6 尚未配置纸质整版，暂走电子版；纸质版缺字等失败时打印原因并自动回退电子版备选。
+- `cert/templates/index.json` 申长雨条目更新：`default_channels.paper_default`（V5.1默认纸质版）、`alternate_channels.electronic_backup`（电子版备选）；`cert/pipelines/index.json`、README、模板/管线说明、框架文档同步。
+- `tools/build_shen2018_paper_full.py` 增加持有人地址更正映射：中国贵州茅台酒厂（集团）有限责任公司自动采用用户确认的 `贵州省仁怀市茅台镇迎宾路1号`，无需每次传 `--address`。
+
+### 二维码解析验证
+- 重新解码31629863纸质版二维码：`https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=31629863&&barCode=B1021TMZC00000031629863ZCZC0100011`，与记录/fileBarcode一致；76915744样本二维码同样解码正确。
+- `python tools/cert_from_regno.py 31629863` 验证默认纸质版成功；`python tools/cert_from_regno.py 31629863 --electronic --out assets/cert/_test_31629863_electronic.jpg` 验证电子版备选成功（测试图不提交）。
+
 ## 2027-01-02 — 为注册号31629863生成纸质版完整证书
 
 ### 官方数据与图样

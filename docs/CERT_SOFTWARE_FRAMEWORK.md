@@ -50,7 +50,7 @@
 |---|---|---|---|
 | 单号入口 | `tools/cert_from_regno.py` | 可用，含本机依赖 | 支持官方查询、自动分派注册证/续展、`--json` 离线数据、`--out`/`--quiet` |
 | 数据抓取 | `tools/cdp_probe.js`、`tools/cdp_pub.js` | 可用，平台绑定 | 依赖 Windows Edge + CDP（默认 9333）与 Node 路径；软件发布前改适配器 |
-| 模板/版本注册表 | `tools/cert_templates.py`、`cert/templates/index.json` | 可用 | 按 `printDate` 同时匹配签发人与注册证/续展证明版式；优先级：版本公共配置 → 签发人×版本配置 → 签发人默认配置 |
+| 模板/版本注册表 | `tools/cert_templates.py`、`cert/templates/index.json` | 可用 | 按 `printDate` 同时匹配签发人与注册证/续展证明版式；优先级：版本公共配置 → 签发人×版本配置 → 签发人默认配置。申长雨 V5.1 注册证在 `cert_from_regno.py` 中默认进入2018版纸质版整证通道，电子版 `cert/42500948.json` 作为备选（`--electronic`），其余版式仍按电子版配置 |
 | 版式配置预检 | `tools/cert_config.py` | 已搭好 | 只读检查底图、字段类型、glyph 目录、partial/full 语义；供后续 UI/API 复用 |
 | 配置驱动渲染 | `tools/cert_gen.py` | 可用 | 当前支持 7 种字段：`pdf417`、`code39`、`glyph_line`、`qr`、`image`、`text`、`goods` |
 | 完整配置 | `cert/42500948.json` | 完整(full) | 申长雨注册证；当前 V5/V5.1/V6 系列共用，版本差异尚未逐一覆盖 |

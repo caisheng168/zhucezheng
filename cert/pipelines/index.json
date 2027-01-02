@@ -5,14 +5,16 @@
   "pipelines": [
     {
       "id": "shen_changyu_registration",
-      "name": "申长雨注册证（V5/V6 共用现有配置）",
+      "name": "申长雨注册证电子版（备选版本，V5/V6 共用现有配置）",
       "doc_type": "registration",
       "version_ids": ["V5", "V5.1", "V6"],
       "config": "cert/42500948.json",
       "generation_scope": "full",
       "status": "available",
       "parameterized": true,
-      "entrypoint": "tools/cert_from_regno.py",
+      "channel": "electronic_backup",
+      "role": "alternate",
+      "entrypoint": "tools/cert_from_regno.py --electronic",
       "steps": [
         {
           "id": "render",
@@ -102,21 +104,24 @@
         }
       ],
       "gaps": [
-        "当前为区域1+3+5+6+7+8+9+10+14完整样张（区域14二维码固定槽位、内容76915744、已解码验证）；generation_scope=partial，不可被默认电子版入口调用",
+        "当前为区域1+3+5+6+7+8+9+10+14完整样张（区域14二维码固定槽位、内容76915744、已解码验证）；generation_scope=partial，只供样张说明使用，实际默认整证由 shen_changyu_2018_paper_full_builder 调用（V5.1）",
         "尚未封装为参数化一键入口，文件坐标/字形参数为32261326样张固化",
         "区域6标题数字与区域7正文前缀小号数字是两套独立字形，当前均仅3/4/5，缺0/1/2/6/7/8/9，需补2018纸质参考票；区域10日期数字当前缺5（目标日期不需要）；补件表见 docs/CERT_MISSING_CONTENT.md（优先补10/17/26/28/29类可一次覆盖标题/前缀缺字）"
       ]
     },
     {
       "id": "shen_changyu_2018_paper_full_builder",
-      "name": "申长雨2018版纸质版整证生成（参数化入口原型，31629863样本）",
+      "name": "申长雨2018版纸质版整证生成（V5.1默认，参数化入口，31629863样本）",
       "doc_type": "registration",
       "version_ids": ["V5.1"],
       "config": "cert/shenchangyu_2018_paper.json",
       "generation_scope": "partial",
       "status": "prototype",
       "parameterized": true,
-      "channel": "paper_backup",
+      "channel": "paper_default",
+      "role": "default",
+      "default_for": {"signer_id": "shen_changyu_registration_2018", "doc_type": "registration", "version_ids": ["V5.1"]},
+      "cli_entrypoint": "tools/cert_from_regno.py",
       "variant": "paper",
       "entrypoint": "tools/build_shen2018_paper_full.py",
       "sample": {
@@ -135,7 +140,8 @@
       ],
       "gaps": [
         "目前仅验证第33类、可容纳于两行的商品列表及字形齐全的日期；区域6分类标题/区域7前缀缺0/1/2/6/7/8/9，区域10缺5，遇到缺字会报错",
-        "默认config仍标记generation_scope=partial，不被默认电子版入口误用；正式发布前需把纸质版版式与字体资源整理成独立可打包配置"
+        "默认config仍标记generation_scope=partial，只由申长雨V5.1专用路由调用；电子版备选为 cert/42500948.json（--electronic），纸质版缺字时会自动回退并提示", 
+        "正式发布前需把纸质版版式与字体资源整理成独立可打包配置"
       ]
     },
     {

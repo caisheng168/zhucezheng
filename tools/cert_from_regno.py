@@ -20,6 +20,9 @@ cert_from_regno.py —— 给注册号，自动反查要素并填入固定模板
   - ``NODE``、``EDGE_EXE``、``EDGE_PROF`` 是当前机器的硬编码路径，软件发布前需抽成
     配置/环境变量适配器；云抓取还依赖 Windows Edge + CDP 与 Node 22+。
   - ``--json`` 离线路径可绕开网络；服务层应优先调用内部函数而不是解析 stdout。
+  - 申长雨 V5.1 注册证默认走2018版纸质版完整整证（tools/build_shen2018_paper_full.py），
+    日志提醒电子版可备选；``--electronic`` 强制电子版 cert/42500948.json，
+    ``--paper`` 强制纸质版（未配置时明确报错）。
   - 7 区域许瑞表 V2 样本仍由 tools/replace_xu2011_*.py 专用管线完成，本入口按
     ``generation_scope=partial`` 明确拦截，不要把旧底图当成完整证书输出。
   - 结构化状态与缺口清单见 ``tools/cert_status.py --json`` 和
@@ -379,6 +382,11 @@ def main():
     ap.add_argument("--json", default=None, help="直接用已抓好的 getPubInfo 字段 JSON")
     ap.add_argument("--renewal", action="store_true",
                     help="强制出续展证明；名下没有续展记录时报错，不降级到注册证")
+    channel = ap.add_mutually_exclusive_group()
+    channel.add_argument("--paper", action="store_true",
+                         help="强制使用申长雨2018版纸质版完整模板（仅已配置的V5.1注册证）")
+    channel.add_argument("--electronic", action="store_true",
+                         help="申长雨模板改用电子版备选模板；默认会输出纸质版")
     a = ap.parse_args()
     global QUIET
     QUIET = bool(getattr(a, "quiet", False))
@@ -443,6 +451,48 @@ def main():
     _say("[模板] %s（下证 %s）" % (tpl["name"], print_d.isoformat()))
     if ver_tpl:
         _say("[版本] %s %s" % (ver_tpl["id"], ver_tpl["name"]))
+
+    # 申长雨注册证默认走2018版纸质版整证入口（当前验证 V5.1）；电子版改为备选。
+    is_shen_reg = tpl.get("id") == "shen_changyu_registration_2018"
+    paper_versions = {"V5.1"}
+    paper_match = bool(is_shen_reg and ver_tpl and ver_tpl.get("id") in paper_versions)
+    if a.paper and not is_shen_reg:
+        raise RuntimeError("--paper 仅支持申长雨注册证模板；当前匹配：%s" % tpl.get("name"))
+    if a.paper and not paper_match:
+        raise RuntimeError(
+            "申长雨版式 %s（下证 %s）尚未配置纸质版整证模板；可用 --electronic 走电子版备选"
+            % (ver_tpl.get("id") if ver_tpl else "-", print_d.isoformat())
+        )
+    if a.electronic:
+        _say("[通道] 电子版备选版本（按 --electronic 指定）")
+    elif a.paper or paper_match:
+        _say("[通道] 申长雨默认纸质版；电子版可作为备选（--electronic）")
+        record_dir = os.path.join(BASE, "assets", "cert", "shenchangyu_2018_paper")
+        os.makedirs(record_dir, exist_ok=True)
+        rec_path = os.path.join(record_dir, "reg_%s_old.json" % a.regno)
+        with open(rec_path, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, ensure_ascii=False, indent=2)
+        paper_out = a.out if a.out != OUT else os.path.join(record_dir, "full_%s.png" % a.regno)
+        try:
+            from build_shen2018_paper_full import build_full
+            _final, _meta = build_full(a.regno, record_path=rec_path, out_path=paper_out)
+        except Exception as _paper_err:
+            if a.paper:
+                raise
+            _say("[纸质版] 生成失败：%s" % _paper_err)
+            _say("[备选] 本次改用电子版备选通道。")
+        else:
+            _say("[提示] 申长雨模板默认输出纸质版；电子版备选：rerun with --electronic 或使用 cert/42500948.json")
+            _say("[4/4] 输出 %s" % paper_out)
+            _genlog("%s  %-10s ok-paper %5.1fs  %8dB  %s" % (
+                dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), a.regno,
+                _time.time() - _t0,
+                os.path.getsize(paper_out) if os.path.exists(paper_out) else 0,
+                os.path.basename(paper_out)))
+            if QUIET:
+                print(paper_out)
+            return 0
+
     if not resolved.get("config"):
         raise TemplateError(
             "下证日期 %s 匹配到签发人 %s、版式 %s，但该组合的版式配置尚未添加；"

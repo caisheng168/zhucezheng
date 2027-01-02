@@ -51,17 +51,30 @@
       "effective_from": "2018-06-08",
       "effective_to": "2026-09-29",
       "config": "cert/42500948.json",
-      "date_note": "按证书签名/下证口径 2018-06-08 至 2026-09-29；带签名证书注册日期约 2018-05-14 至 2026-08 中下旬。默认通道为电子版 cert/42500948.json；纸质版备用通道见 alternate_channels.paper_backup（不参与默认日期匹配）",
-      "alternate_channels": {
-        "paper_backup": {
-          "name": "申长雨2018版纸质版备用通道",
+      "date_note": "按证书签名/下证口径 2018-06-08 至 2026-09-29；带签名证书注册日期约 2018-05-14 至 2026-08 中下旬。V5.1注册证在 cert_from_regno.py 中默认自动出2018版纸质版完整模板（见 default_channels.paper_default）；电子版 cert/42500948.json 保留为备选（--electronic）。V5/V6 尚未配置纸质整版，暂走电子版。",
+      "default_channels": {
+        "paper_default": {
+          "name": "申长雨2018版纸质版（V5.1默认）",
           "variant": "paper",
           "config": "cert/shenchangyu_2018_paper.json",
-          "generation_scope": "partial",
-          "status": "prototype",
+          "generation_scope": "full_via_builder",
+          "status": "available",
           "version_ids": ["V5.1"],
-          "entrypoint": null,
-          "note": "纸质版效果，独立于电子版；当前区域1+3+5+6+7+8+9+10+14样张预览（区域14二维码固定槽位 pos=(215,3082)、294×294，按电子版规则解码验证），不覆盖默认电子版配置，也不参与通用入口日期匹配"
+          "entrypoint": "tools/cert_from_regno.py（输入注册号自动匹配）",
+          "builder": "tools/build_shen2018_paper_full.py",
+          "note": "匹配申长雨V5.1注册证时，通用单号入口默认输出纸质版整证；电子版作为备选，可用 --electronic 指定。"
+        }
+      },
+      "alternate_channels": {
+        "electronic_backup": {
+          "name": "申长雨注册证电子版（备选）",
+          "variant": "electronic",
+          "config": "cert/42500948.json",
+          "generation_scope": "full",
+          "status": "available",
+          "version_ids": ["V5", "V5.1", "V6"],
+          "entrypoint": "tools/cert_from_regno.py --electronic",
+          "note": "默认纸质版之外的电子版备选模板，保留原有配置；输出电子版时使用 --electronic 或直接加载 cert/42500948.json。"
         }
       }
     },

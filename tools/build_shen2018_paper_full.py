@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
-"""按申长雨2018版【纸质版】备用模板为任意注册号生成完整证书。
+"""为申长雨2018版【纸质版】模板按注册号生成完整证书。
 
+该入口现为申长雨 V5.1 注册证的默认整证通道，由 `cert_from_regno.py` 自动调用；
+电子版 `cert/42500948.json` 保留为备选（`--electronic`）。
 本脚本串联已验证的9个可变区域：区域1条码/编码文字、区域3注册号、区域5图样、
 区域6分类标题数字、区域7商品前缀与正文、区域8注册人、区域9地址、区域10日期、
 区域14二维码。固定区域（国徽/标题/局长/签名/发证机关/红章/边框页码）保持模板像素。
+地址支持 `--address` 覆盖；中国贵州茅台酒厂（集团）有限责任公司默认采用用户确认的
+“贵州省仁怀市茅台镇迎宾路1号”，防止旧库缓存地址误入整证。
 
 样本管线脚本仍保留固定样本预览输出；本脚本运行期间会原子备份/恢复这些样本预览，
 避免生成新注册号时覆盖76915744的对照图与provenance。
@@ -121,7 +125,12 @@ def build_full(regno, record_path=None, logo_path=None, address_override=None,
         raise RuntimeError("官方记录缺少分类号: %s" % record_path)
     cls = cls_match.group(0)
     holder = (rec.get("appPerson") or rec.get("applyCnName") or "").strip()
-    address = (address_override or rec.get("applyCnAddr") or rec.get("appAddr") or "").strip()
+    # 旧库缓存中该公司的地址是旧地址；用户已确认现用正确地址，默认整证生成统一采用确认值。
+    address_correction = {
+        "中国贵州茅台酒厂（集团）有限责任公司": "贵州省仁怀市茅台镇迎宾路1号",
+    }.get(holder)
+    effective_address_override = address_override or address_correction
+    address = (effective_address_override or rec.get("applyCnAddr") or rec.get("appAddr") or "").strip()
     if not holder or not address:
         raise RuntimeError("官方记录缺少注册人或地址")
     barcode = (rec.get("fileBarcode") or "").strip()
@@ -239,7 +248,7 @@ def build_full(regno, record_path=None, logo_path=None, address_override=None,
         "holder": holder,
         "address": address,
         "official_record_address": rec.get("appAddr"),
-        "address_override": address_override,
+        "address_override": effective_address_override,
         "file_barcode": barcode,
         "code_text": code_text,
         "goods_raw": rec.get("goods", "").strip(),

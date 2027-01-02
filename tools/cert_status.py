@@ -191,7 +191,7 @@ def collect_status():
     # 新增模块后请同步更新。
     layers = [
         {"id": "cli_single", "name": "单号命令行入口", "state": "ready",
-         "detail": "tools/cert_from_regno.py 可用；网络抓取与 JSON 输入均走此入口。"},
+         "detail": "tools/cert_from_regno.py 可用；网络抓取与 JSON 输入均走此入口。申长雨 V5.1 注册证默认出纸质版整证并提示电子版备选（--electronic）。"},
         {"id": "online_fetch", "name": "官方数据抓取适配器", "state": "partial",
          "detail": "可用，但绑定 Windows Edge/CDP 与本机 Node 路径，软件发布前需改为可配置适配器。"},
         {"id": "template_registry", "name": "模板/版式日期注册表", "state": "ready",
@@ -203,7 +203,7 @@ def collect_status():
         {"id": "full_templates", "name": "完整版式配置库", "state": "partial",
          "detail": "当前完整配置只有申长雨注册证与续展证明；其余历史签发人/版本仍为待补，许瑞表 V2 仅为 partial 专用预览。"},
         {"id": "specialized_pipeline", "name": "专用多区域管线", "state": "partial",
-         "detail": "许瑞表 V2 七区域原型脚本已在仓库；已登记 cert/pipelines/index.json，但尚未参数化/一键执行。"},
+         "detail": "许瑞表 V2 七区域原型脚本已在仓库；申长雨 V5.1 纸质版已有整证默认入口（build_shen2018_paper_full.py），但字形/版式覆盖仍有限、属原型；电子版 cert/42500948.json 为备选。"},
         {"id": "qa_gate", "name": "自动质量门禁", "state": "partial",
          "detail": "已有条形码/二维码解码与图像对比人工脚本，尚未整合为每次渲染后的强制 QA 流程。"},
         {"id": "batch_queue", "name": "批量任务/队列/重试", "state": "empty",

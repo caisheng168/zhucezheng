@@ -31,10 +31,10 @@ pip install pillow numpy pdf417gen qrcode zxing-cpp
 copy assets\fonts\AdobeSongStd-Light.otf C:\Windows\Fonts\
 
 # 3. 跑一个号
-python tools\cert_from_regno.py 42500948
+python tools\cert_from_regno.py 31629863
 ```
 
-看到 `[4/4] 输出 ...` 就成功了，图在 `assets/cert/out_42500948.jpg`。
+看到 `[4/4] 输出 ...` 就成功了。申长雨 V5.1 注册证默认出纸质版整证，图在 `assets/cert/shenchangyu_2018_paper/full_31629863.png`；日志会提示电子版可通过 `--electronic` 备选。
 
 验证续展：
 
@@ -63,11 +63,17 @@ python tools\cert_from_regno.py 15615867 --json cert\某号.json
 
 # 调整商标图样大小（1.0 = 原始图样尺寸）
 python tools\cert_from_regno.py 63724439 --logo-scale 1.5
+
+# 申长雨 V5.1 注册证：默认纸质版；需要电子版备选时显式指定
+python tools\cert_from_regno.py 31629863 --electronic --out D:\tmp\a.jpg
+
+# 强制纸质版（未配置纸质版的版式/签发人会报错）
+python tools\cert_from_regno.py 31629863 --paper
 ```
 
 退出码：`0` 成功，`2` 失败（stderr 里是 `ERROR: ...`）。
 
-模板选择不需要传参数：脚本读取 `cert/templates/index.json`，按文件下证时间 `printDate` 同时匹配签发人（`signers`）与版式版本（`versions`，注册证已登记 V0 至 V7，续展证明已登记第 2 版/第 3 版）；版式配置优先取 `versions[].config`，其次取 `signers[].version_configs[版本id]`，最后才回退 `signers[].config`。商标变更证明目前仅在 `placeholders` 中占位，不参与日期匹配和出图。新增模板时填写对应日期区间与配置路径即可，字段说明见 [cert/templates/README.md](cert/templates/README.md)。注册证出图日志会打印命中的签发人、版式版本及配置来源（`[模板] ...` / `[版本] Vx ...` / `[版式] ...`）；缺少匹配版式配置会报错，不会回退到其他版式。当前只有许瑞表 V2 专用预览配置 `cert/xu_ruibiao_2011.json`（`generation_scope=partial`，仅覆盖左上/右上字段，由 `tools/replace_xu2011_*.py` 补全其余区域），直接走通用入口时会明确提示“仅覆盖部分区域”并停止，避免输出残留底版旧字段的图。
+模板选择不需要传参数：脚本读取 `cert/templates/index.json`，按文件下证时间 `printDate` 同时匹配签发人（`signers`）与版式版本（`versions`，注册证已登记 V0 至 V7，续展证明已登记第 2 版/第 3 版）；版式配置优先取 `versions[].config`，其次取 `signers[].version_configs[版本id]`，最后才回退 `signers[].config`。商标变更证明目前仅在 `placeholders` 中占位，不参与日期匹配和出图。新增模板时填写对应日期区间与配置路径即可，字段说明见 [cert/templates/README.md](cert/templates/README.md)。注册证出图日志会打印命中的签发人、版式版本及配置来源（`[模板] ...` / `[版本] Vx ...` / `[版式] ...`）；缺少匹配版式配置会报错，不会回退到其他版式。**申长雨 V5.1 注册证默认走2018版纸质版整证通道**（`tools/build_shen2018_paper_full.py`，会打印电子版备选提醒）；需要电子版时加 `--electronic` 使用 `cert/42500948.json`，也可用 `--paper` 强制纸质版。申长雨 V5/V6 尚未配置纸质整版，暂走电子版；纸质版缺字时会在日志说明并自动回退电子版备选。当前只有许瑞表 V2 专用预览配置 `cert/xu_ruibiao_2011.json`（`generation_scope=partial`，仅覆盖左上/右上字段，由 `tools/replace_xu2011_*.py` 补全其余区域），直接走通用入口时会明确提示“仅覆盖部分区域”并停止，避免输出残留底版旧字段的图。
 
 ## 软件化准备
 
@@ -86,7 +92,7 @@ python tools\cert_status.py --strict   # 配置/管线脚本存在硬错误时�
 - 配置静态预检：`tools/cert_config.py`（`validate_config_file` / `summarize_configs`）
 - 管线注册表：`cert/pipelines/index.json`（记录 available/prototype 管线、步骤与 gaps）
 
-当前已具备：配置驱动渲染引擎、模板/版式日期匹配、配置预检、单号 CLI、申长雨注册证（默认电子版）与续展完整配置、申长雨2018版纸质版备用通道区域1+3+5+6+7+8+9+10+14样张及整证生成入口（31629863样本）、许瑞表 V2 七区域样本原型。
+当前已具备：配置驱动渲染引擎、模板/版式日期匹配、配置预检、单号 CLI、申长雨续展完整配置、申长雨 V5.1 注册证默认2018版纸质版整证通道（31629863样本）及电子版备选配置 `cert/42500948.json`（`--electronic`）、许瑞表 V2 七区域样本原型。
 仍为空/待产品化：历史签发人及多数版式配置、许瑞表通用参数化管线、一键专用管线执行器、自动 QA 门禁、批量队列、HTTP API、桌面界面与发行打包。
 
 ## 工作原理
@@ -135,8 +141,8 @@ tools/
   backup_pack.py        打包脚本
 
 cert/
-  42500948.json         申长雨注册证【电子版】默认版式配置（字段坐标、字体、字号）
-  shenchangyu_2018_paper.json  申长雨2018版【纸质版】备用通道（partial，当前区域1+3+5+6+7+8+9+10+14）
+  42500948.json         申长雨注册证【电子版】备选版式配置（字段坐标、字体、字号；--electronic）
+  shenchangyu_2018_paper.json  申长雨2018版【纸质版】默认整证通道（V5.1；partial 样张配置，由整证入口调用）
   ext_template.json     续展证明版式配置
   templates/index.json  签发人模板索引 + 注册证版式版本索引（V0~V7）
   pipelines/index.json  专用/通用出图管线登记（步骤、状态、缺口）
