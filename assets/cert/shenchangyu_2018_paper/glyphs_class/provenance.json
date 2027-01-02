@@ -1,0 +1,120 @@
+{
+  "base_source": "assets/cert/shenchangyu_2018_paper/template.jpg",
+  "base_sha256": "28e9288b8f91717826c4b169d55a372dfdff878758649965072be0f1d8b637f0",
+  "supplemental_source": "assets/cert/shenchangyu_2018_paper/refs/04_32261327_class_title.png",
+  "supplemental_sha256": "e826690c4fb8f41d7c3df304126bd6e1c63c849c3b730d605e0f8278e8ff97b1",
+  "supplemental_original_crop_box": [
+    1180,
+    1780,
+    1360,
+    1880
+  ],
+  "supplemental_original_ref": "04_2018版_第32261327号_抱汁汁_局长_注册日期2019-06-07_35类_带二维码.png",
+  "glyphs": {
+    "4": {
+      "source": "assets/cert/shenchangyu_2018_paper/template.jpg",
+      "source_box": [
+        1246,
+        1793,
+        1275,
+        1837
+      ],
+      "tight_box": [
+        1246,
+        1793,
+        1275,
+        1837
+      ],
+      "source_size": [
+        29,
+        44
+      ],
+      "final_size": [
+        29,
+        43
+      ],
+      "height_aligned": true,
+      "top_in_line": 0,
+      "bottom_in_line": 42,
+      "alpha_mean": 0.3557
+    },
+    "3": {
+      "source": "assets/cert/shenchangyu_2018_paper/template.jpg",
+      "source_box": [
+        1277,
+        1793,
+        1304,
+        1836
+      ],
+      "tight_box": [
+        1277,
+        1793,
+        1304,
+        1836
+      ],
+      "source_size": [
+        27,
+        43
+      ],
+      "final_size": [
+        27,
+        43
+      ],
+      "height_aligned": true,
+      "top_in_line": 0,
+      "bottom_in_line": 42,
+      "alpha_mean": 0.3675
+    },
+    "5": {
+      "source": "assets/cert/shenchangyu_2018_paper/refs/04_32261327_class_title.png",
+      "source_box": [
+        1280,
+        1804,
+        1307,
+        1847
+      ],
+      "source_box_in_crop": [
+        100,
+        24,
+        127,
+        67
+      ],
+      "original_ref": "04_2018版_第32261327号_抱汁汁_局长_注册日期2019-06-07_35类_带二维码.png",
+      "original_crop_box": [
+        1180,
+        1780,
+        1360,
+        1880
+      ],
+      "tight_box": [
+        100,
+        24,
+        127,
+        67
+      ],
+      "source_size": [
+        27,
+        43
+      ],
+      "final_size": [
+        27,
+        43
+      ],
+      "height_aligned": true,
+      "top_in_line": 0,
+      "bottom_in_line": 42,
+      "alpha_mean": 0.4166
+    }
+  },
+  "height_normalization": {
+    "target_height": 43,
+    "baseline_top": 0,
+    "resample": "LANCZOS",
+    "post_sharpen": {
+      "radius": 0.5,
+      "percent": 50
+    },
+    "note": "仅1px级纵向高度归一；不改来源字体与宽度比例。"
+  },
+  "note": "全部来自2018版纸质票面标题；不使用系统字体。"
+}

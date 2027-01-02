@@ -1,0 +1,78 @@
+{
+  "region_id": 6,
+  "class_no": "33",
+  "base": "assets/cert/out_shenchangyu_2018_paper_region5.png",
+  "base_sha256": "c94e21093643c0bf3741eb2f3344e6186e468c5453876fa1ad61195b19925f73",
+  "glyph_dir": "assets/cert/shenchangyu_2018_paper/glyphs_class",
+  "clean_region": [
+    1238,
+    1783,
+    1314,
+    1844
+  ],
+  "texture_source": [
+    1540,
+    1783,
+    1616,
+    1844
+  ],
+  "digit_top": 1793,
+  "slot_centers": {
+    "1": [
+      1260.5
+    ],
+    "2": [
+      1260.5,
+      1290.5
+    ]
+  },
+  "placements": [
+    {
+      "digit": "3",
+      "center_x": 1260.5,
+      "position": [
+        1247,
+        1793
+      ],
+      "size": [
+        27,
+        43
+      ]
+    },
+    {
+      "digit": "3",
+      "center_x": 1290.5,
+      "position": [
+        1277,
+        1793
+      ],
+      "size": [
+        27,
+        43
+      ]
+    }
+  ],
+  "ink_color": [
+    18,
+    18,
+    17
+  ],
+  "print_texture": {
+    "seed": 20270206,
+    "blur": 0.18,
+    "gamma": 0.92,
+    "opacity": 1.0,
+    "halo": 0.012,
+    "edge": 0.025,
+    "grain_strength": 0.08,
+    "noise_strength": 0.02,
+    "lowfreq_strength": 0.025
+  },
+  "diff_bbox": [
+    1240,
+    1789,
+    1314,
+    1844
+  ],
+  "note": "只替换标题中的国际分类数字，保留冒号、右括号及全部中文文字的原像素；数字来自2018纸质票面标题位图字形。两位数字按原票面两个数字中心固定槽位，一位数字使用第一槽中心。"
+}
