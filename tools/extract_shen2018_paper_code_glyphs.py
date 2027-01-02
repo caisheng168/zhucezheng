@@ -2,8 +2,10 @@
 """从申长雨 2018 版纸质版参考底图提取左上编码文字位图字形。
 
 只使用底图里实际出现的字符；不生成、不借用系统字体补齐未出现的数字/字母。
-本张参考图的编码文字为 ``*TMZC32261326D01T190705*``，缺少数字 4、8，
-因此这两个字符不会生成，后续渲染遇到缺失字符会明确报错。
+本张参考图的编码文字为 ``*TMZC32261326D01T190705*``，缺少数字 4、8；
+补充参考图 `06_2018版_第34630637号_麻小野_局长_注册日期2019-06-28_带二维码.png`
+的编码文字为 ``*TMZC34630637D01T190802*``，只从其中补充提取 4、8 的位图字形，
+仍不使用系统字体。主参考图优先，补充图只填补主参考图缺失的字符。
 
 输出到 ``assets/cert/shenchangyu_2018_paper/glyphs_code/``：
   PNG（白=墨迹覆盖度）、metrics.json、provenance.json
@@ -21,6 +23,17 @@ SRC = os.path.join(ASSET_DIR, "template.jpg")
 OUT = os.path.join(ASSET_DIR, "glyphs_code")
 REF_TEXT = "*TMZC32261326D01T190705*"
 REF_SOURCE_NAME = "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png"
+
+# 补充参考图（仅用于缺少的 4、8）编码文字区域已裁切为局部 PNG。
+SUPP_SRC = os.path.join(ASSET_DIR, "refs", "06_34630637_code_text.png")
+SUPP_REF_TEXT = "*TMZC34630637D01T190802*"
+SUPP_SOURCE_NAME = "06_2018版_第34630637号_麻小野_局长_注册日期2019-06-28_带二维码.png"
+SUPP_CROP_ORIGINAL_BOX = (300, 460, 850, 510)
+SUPP_LINE_Y0, SUPP_LINE_Y1 = 8, 42
+SUPP_LINE_TOP = 11  # 原图文字行顶部 471 相对裁切顶部 460 的偏移
+# 右端 8 位于 y471..495，左端 4 位于 y474..497；票面有轻微倾斜，
+# 归一化到主参考图数字基线后，4、8 分别使用 1px、0px 的顶对齐偏移。
+SUPP_TOPS = {"4": 1, "8": 0}
 
 # 编码文字在原图中的行范围与列切分阈值。
 LINE_Y0, LINE_Y1 = 480, 520
@@ -122,6 +135,32 @@ def main():
         chosen[ch] = (idx, box, alpha)
         proposed.append((ch, idx, box, alpha.shape[::-1]))
 
+    # 主参考图缺少 4、8，从补充参考图中提取；仅补缺，不覆盖主参考图已有字形。
+    supp_chosen = {}
+    supp_im = Image.open(SUPP_SRC).convert("RGB")
+    supp_arr = np.array(supp_im)
+    sg = supp_arr[..., 0] * 0.299 + supp_arr[..., 1] * 0.587 + supp_arr[..., 2] * 0.114
+    supp_band = sg[SUPP_LINE_Y0:SUPP_LINE_Y1, :]
+    supp_mask = (supp_band < COL_THRESHOLD).any(axis=0)
+    supp_runs = _column_runs(supp_mask)
+    if len(supp_runs) != len(SUPP_REF_TEXT):
+        raise RuntimeError(
+            "补充编码文字切分数量不一致：期望 %d 个字符，实际 %d 个（boxes=%r）"
+            % (len(SUPP_REF_TEXT), len(supp_runs), supp_runs)
+        )
+    for i, ((a, b), ch) in enumerate(zip(supp_runs, SUPP_REF_TEXT)):
+        if ch not in ("4", "8") or ch in chosen or ch in supp_chosen:
+            continue
+        cols = np.where((sg[SUPP_LINE_Y0:SUPP_LINE_Y1, a:b] < INK_THRESHOLD_FOR_ROW).any(axis=1))[0]
+        if not len(cols):
+            raise RuntimeError("补充字符 %r 第 %d 位没有行墨迹" % (ch, i))
+        y1, y2 = SUPP_LINE_Y0 + int(cols.min()), SUPP_LINE_Y0 + int(cols.max()) + 1
+        alpha, tight_box = _extract_alpha(supp_arr, (a, y1, b, y2))
+        supp_chosen[ch] = (i, tight_box, alpha)
+    for ch, (idx, box, alpha) in supp_chosen.items():
+        chosen[ch] = (idx, box, alpha)
+        proposed.append((ch, idx, box, alpha.shape[::-1]))
+
     for ch, (idx, box, alpha) in chosen.items():
         fname = "star.png" if ch == "*" else ch + ".png"
         Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L").save(
@@ -135,7 +174,7 @@ def main():
         if ch.isdigit():
             advances[ch] = DIGIT_CELL
         files[ch] = "star.png" if ch == "*" else ch + ".png"
-        tops[ch] = int(box[1] - LINE_TOP)
+        tops[ch] = SUPP_TOPS[ch] if ch in supp_chosen and ch in SUPP_TOPS else int(box[1] - LINE_TOP)
 
     missing_digits = [d for d in "0123456789" if d not in chosen]
     metrics = {
@@ -147,13 +186,14 @@ def main():
         "digit_align": DIGIT_ALIGN,
         "kern": {"1T": -2.0},
         "missing_digits": missing_digits,
-        "missing_digits_note": "当前参考图编码文字缺少数字 4、8；未用字体替代，遇到缺失字符会报错。",
-        "note": "申长雨2018版纸质版左上编码文字；字符均从 template.jpg 提取，步进和基线按参考票面校准。",
+        "missing_digits_note": "主参考图缺 4、8，已从 06 参考票面 glyphs_code 提取并补入；仍遇到未出现字符会报错，不用字体替代。",
+        "note": "申长雨2018版纸质版左上编码文字；字符均从参考票面提取，4、8 来自补充票面 34630637，步进和基线按参考票面校准。",
     }
     with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8") as fh:
         json.dump(metrics, fh, ensure_ascii=False, indent=2)
 
     src_sha = hashlib.sha256(open(SRC, "rb").read()).hexdigest()
+    supp_sha = hashlib.sha256(open(SUPP_SRC, "rb").read()).hexdigest()
     provenance = {
         "source": "assets/cert/shenchangyu_2018_paper/template.jpg",
         "source_sha256": src_sha,
@@ -165,14 +205,39 @@ def main():
         "glyphs": {
             ch: {
                 "occurrence_index": idx,
+                "source": "supplemental_06" if ch in supp_chosen else "template.jpg",
                 "source_box": list(box),
                 "size": [int(alpha.shape[1]), int(alpha.shape[0])],
                 "file": "star.png" if ch == "*" else ch + ".png",
             }
             for ch, (idx, box, alpha) in sorted(chosen.items())
         },
+        "supplemental_sources": {
+            "crop_file": os.path.relpath(SUPP_SRC, ROOT).replace("\\", "/"),
+            "crop_sha256": supp_sha,
+            "source_original_name": SUPP_SOURCE_NAME,
+            "crop_original_box": list(SUPP_CROP_ORIGINAL_BOX),
+            "reference_text": SUPP_REF_TEXT,
+            "reference_text_bbox_original": [343, 471, 838, 496],
+            "line_top_original": 471,
+            "glyphs": {
+                ch: {
+                    "occurrence_index": idx,
+                    "source_box_crop": list(box),
+                    "source_box_original": [
+                        int(box[0] + SUPP_CROP_ORIGINAL_BOX[0]),
+                        int(box[1] + SUPP_CROP_ORIGINAL_BOX[1]),
+                        int(box[2] + SUPP_CROP_ORIGINAL_BOX[0]),
+                        int(box[3] + SUPP_CROP_ORIGINAL_BOX[1]),
+                    ],
+                    "size": [int(alpha.shape[1]), int(alpha.shape[0])],
+                    "normalized_top": SUPP_TOPS[ch],
+                }
+                for ch, (idx, box, alpha) in sorted(supp_chosen.items())
+            },
+        },
         "missing_digits": missing_digits,
-        "note": "仅取实际出现的字符；4、8 缺失，等待清晰参考图补入后再支持。",
+        "note": "仅取实际出现的字符；4、8 来自 06_34630637 参考票面，其余字符来自主参考票面，未用字体替代。",
     }
     with open(os.path.join(OUT, "provenance.json"), "w", encoding="utf-8") as fh:
         json.dump(provenance, fh, ensure_ascii=False, indent=2)

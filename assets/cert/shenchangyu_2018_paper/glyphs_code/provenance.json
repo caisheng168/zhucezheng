@@ -17,6 +17,7 @@
   "glyphs": {
     "*": {
       "occurrence_index": 0,
+      "source": "template.jpg",
       "source_box": [
         295,
         488,
@@ -31,6 +32,7 @@
     },
     "0": {
       "occurrence_index": 19,
+      "source": "template.jpg",
       "source_box": [
         699,
         486,
@@ -45,6 +47,7 @@
     },
     "1": {
       "occurrence_index": 9,
+      "source": "template.jpg",
       "source_box": [
         488,
         487,
@@ -59,6 +62,7 @@
     },
     "2": {
       "occurrence_index": 6,
+      "source": "template.jpg",
       "source_box": [
         424,
         487,
@@ -73,6 +77,7 @@
     },
     "3": {
       "occurrence_index": 5,
+      "source": "template.jpg",
       "source_box": [
         404,
         487,
@@ -85,8 +90,24 @@
       ],
       "file": "3.png"
     },
+    "4": {
+      "occurrence_index": 6,
+      "source": "supplemental_06",
+      "source_box": [
+        170,
+        14,
+        187,
+        38
+      ],
+      "size": [
+        17,
+        24
+      ],
+      "file": "4.png"
+    },
     "5": {
       "occurrence_index": 22,
+      "source": "template.jpg",
       "source_box": [
         763,
         486,
@@ -101,6 +122,7 @@
     },
     "6": {
       "occurrence_index": 8,
+      "source": "template.jpg",
       "source_box": [
         465,
         487,
@@ -115,6 +137,7 @@
     },
     "7": {
       "occurrence_index": 20,
+      "source": "template.jpg",
       "source_box": [
         722,
         486,
@@ -127,8 +150,24 @@
       ],
       "file": "7.png"
     },
+    "8": {
+      "occurrence_index": 20,
+      "source": "supplemental_06",
+      "source_box": [
+        466,
+        11,
+        483,
+        36
+      ],
+      "size": [
+        17,
+        25
+      ],
+      "file": "8.png"
+    },
     "9": {
       "occurrence_index": 18,
+      "source": "template.jpg",
       "source_box": [
         679,
         486,
@@ -143,6 +182,7 @@
     },
     "C": {
       "occurrence_index": 4,
+      "source": "template.jpg",
       "source_box": [
         380,
         487,
@@ -157,6 +197,7 @@
     },
     "D": {
       "occurrence_index": 13,
+      "source": "template.jpg",
       "source_box": [
         570,
         487,
@@ -171,6 +212,7 @@
     },
     "M": {
       "occurrence_index": 2,
+      "source": "template.jpg",
       "source_box": [
         332,
         488,
@@ -185,6 +227,7 @@
     },
     "T": {
       "occurrence_index": 1,
+      "source": "template.jpg",
       "source_box": [
         308,
         488,
@@ -199,6 +242,7 @@
     },
     "Z": {
       "occurrence_index": 3,
+      "source": "template.jpg",
       "source_box": [
         360,
         488,
@@ -212,9 +256,67 @@
       "file": "Z.png"
     }
   },
-  "missing_digits": [
-    "4",
-    "8"
-  ],
-  "note": "仅取实际出现的字符；4、8 缺失，等待清晰参考图补入后再支持。"
+  "supplemental_sources": {
+    "crop_file": "assets/cert/shenchangyu_2018_paper/refs/06_34630637_code_text.png",
+    "crop_sha256": "282b938ffeee4830b1f538c68a23042e74cd7adf30e82c1edf1ddc610b3362ba",
+    "source_original_name": "06_2018版_第34630637号_麻小野_局长_注册日期2019-06-28_带二维码.png",
+    "crop_original_box": [
+      300,
+      460,
+      850,
+      510
+    ],
+    "reference_text": "*TMZC34630637D01T190802*",
+    "reference_text_bbox_original": [
+      343,
+      471,
+      838,
+      496
+    ],
+    "line_top_original": 471,
+    "glyphs": {
+      "4": {
+        "occurrence_index": 6,
+        "source_box_crop": [
+          170,
+          14,
+          187,
+          38
+        ],
+        "source_box_original": [
+          470,
+          474,
+          487,
+          498
+        ],
+        "size": [
+          17,
+          24
+        ],
+        "normalized_top": 1
+      },
+      "8": {
+        "occurrence_index": 20,
+        "source_box_crop": [
+          466,
+          11,
+          483,
+          36
+        ],
+        "source_box_original": [
+          766,
+          471,
+          783,
+          496
+        ],
+        "size": [
+          17,
+          25
+        ],
+        "normalized_top": 0
+      }
+    }
+  },
+  "missing_digits": [],
+  "note": "仅取实际出现的字符；4、8 来自 06_34630637 参考票面，其余字符来自主参考票面，未用字体替代。"
 }
