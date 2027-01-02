@@ -6,7 +6,9 @@
 打印质感参数落在固定版位；不碰其他区域。
 
 样本数据来自注册号 76915744 官方记录 assets/cert/shenchangyu_2018_paper/
-reg_76915744_old.json 的 appAddr 字段。
+reg_76915744_old.json 的 appAddr 字段（该字段已按用户确认校正为
+“贵州省仁怀市茅台镇迎宾路1号”，覆盖旧库缓存中的错误地址）。
+首字“贵”主墨迹相对mask左缘内缩1px，因此槽位 x=558 时主墨迹左缘为559，与注册人“中”对齐。
 """
 import argparse
 import json
@@ -32,8 +34,8 @@ CLEAN_REGION = (552, 2417, 1802, 2486)
 TEXTURE_SOURCE = (552, 2240, 1802, 2309)
 ADDR_FONT_SIZE = 58
 ADDR_SPACING = -3.45
-# 与注册人名称“中”的首字左缘对齐；标签“注册人地址”顶部在y=2428，地址下移4px与标签上对齐。
-ADDR_INK_LEFT = 559
+# 与注册人名称“中”的首字左缘对齐（新地址首字“贵”主墨迹比mask左缘内缩1px，故槽位x=558）；标签“注册人地址”顶部在y=2428。
+ADDR_INK_LEFT = 558
 ADDR_TOP = 2428
 ADDR_INK_COLOR = (16, 17, 15)
 ADDR_PRINT = {
@@ -172,10 +174,11 @@ def build(base_path=DEFAULT_BASE, out_path=DEFAULT_OUT, record_path=DEFAULT_RECO
         "label_keep": list(LABEL_KEEP),
         "diff_bbox": diff_bbox,
         "note": "区域9仅替换注册人地址；“注册人地址”标签和其余区域保持原像素；"
-                "地址使用匹配宋体58px/字距-3.45px并加打印质感。首字左缘调整到x=559与注册人“中”对齐；"
-                "顶部由y=2424下移到y=2428，与标签“注册人地址”顶部(2428)上对齐。",
+                "地址使用匹配宋体58px/字距-3.45px并加打印质感。首字槽位x=558，主墨迹左缘559与注册人“中”对齐；"
+                "顶部由y=2424下移到y=2428，与标签“注册人地址”顶部(2428)上对齐；"
+                "地址文本按用户确认的76915744正确地址“贵州省仁怀市茅台镇迎宾路1号”校正。",
     }
-    with open(os.path.join(PREVIEW, "address_76915744_provenance.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(PREVIEW, "address_76915744_provenance.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(record, fh, ensure_ascii=False, indent=2)
     return out, record, base
 
