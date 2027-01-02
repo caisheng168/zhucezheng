@@ -1,0 +1,70 @@
+{
+  "region_id": 9,
+  "reg_no": "76915744",
+  "tm_name": "赖茅",
+  "address": "贵州省贵阳市云岩区外环东路东山巷4号",
+  "font": "C:\\Windows\\Fonts\\simsun.ttc",
+  "font_size": 58,
+  "spacing": -3.45,
+  "position": [
+    560,
+    2424
+  ],
+  "mask_size": [
+    950,
+    54
+  ],
+  "old_address_bbox": [
+    560,
+    2424,
+    1794,
+    2478
+  ],
+  "new_address_bbox": [
+    560,
+    2424,
+    1509,
+    2478
+  ],
+  "clean_region": [
+    552,
+    2417,
+    1802,
+    2486
+  ],
+  "texture_source": [
+    552,
+    2240,
+    1802,
+    2309
+  ],
+  "print_texture": {
+    "seed": 20270210,
+    "blur": 0.32,
+    "gamma": 1.06,
+    "opacity": 0.98,
+    "halo": 0.025,
+    "edge": 0.045,
+    "grain_strength": 0.1,
+    "noise_strength": 0.03,
+    "lowfreq_strength": 0.04
+  },
+  "ink_color": [
+    16,
+    17,
+    15
+  ],
+  "label_keep": [
+    180,
+    2418,
+    530,
+    2495
+  ],
+  "diff_bbox": [
+    560,
+    2417,
+    1800,
+    2486
+  ],
+  "note": "区域9仅替换注册人地址；“注册人地址”标签和其余区域保持原像素；地址使用匹配宋体58px/字距-3.45px并加打印质感。"
+}
