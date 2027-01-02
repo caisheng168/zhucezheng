@@ -1,0 +1,329 @@
+{
+  "reference_type": "申长雨2018版纸质版日期行数字（年/月/日）",
+  "sources": {
+    "05": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/05_date_line.png",
+      "original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+      "crop_box_original": [
+        170,
+        2780,
+        2280,
+        2960
+      ],
+      "source_sha256": "e7d9fdd4bbb28a20ab6e3075596eb63e2bd57cc9734edc617f22a866d00828b8",
+      "alpha_floor": 0.065,
+      "refined": false
+    },
+    "03": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/03_date_line.png",
+      "original_name": "03_2018版_第32105085号_茶语岁月_局长_注册日期2019-04-14_带二维码.png",
+      "crop_box_original": [
+        170,
+        2780,
+        2280,
+        2960
+      ],
+      "source_sha256": "f53b7f3f844397a25d36821a4959d75309398e174baa1f22129a6554689c83a1",
+      "alpha_floor": 0.17,
+      "refined": true,
+      "clarity_refinement": {
+        "unsharp_radius": 0.6,
+        "unsharp_percent": 100,
+        "levels_black": 0.25,
+        "levels_white": 0.85,
+        "color_handling": "03/01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影"
+      }
+    },
+    "01": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/01_date_line.png",
+      "original_name": "01_2018版_第25197387号_土豆撸冰_局长_注册日期2018-06-28_无二维码.png",
+      "crop_box_original": [
+        170,
+        2780,
+        2280,
+        2960
+      ],
+      "source_sha256": "210fec78ba21a6c194b3f9a05fb2994ef937327f79d79756112f1ea5af645c36",
+      "alpha_floor": 0.14,
+      "refined": true,
+      "clarity_refinement": {
+        "unsharp_radius": 0.6,
+        "unsharp_percent": 100,
+        "levels_black": 0.25,
+        "levels_white": 0.85,
+        "color_handling": "03/01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影"
+      }
+    }
+  },
+  "glyphs": {
+    "0": {
+      "source_id": "05",
+      "source_box": [
+        417,
+        77,
+        442,
+        116
+      ],
+      "source_box_original": [
+        587,
+        2857,
+        612,
+        2896
+      ],
+      "source_size": [
+        25,
+        39
+      ],
+      "size": [
+        25,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": false,
+      "file": "0.png"
+    },
+    "1": {
+      "source_id": "05",
+      "source_box": [
+        447,
+        77,
+        464,
+        116
+      ],
+      "source_box_original": [
+        617,
+        2857,
+        634,
+        2896
+      ],
+      "source_size": [
+        17,
+        39
+      ],
+      "size": [
+        17,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": false,
+      "file": "1.png"
+    },
+    "2": {
+      "source_id": "05",
+      "source_box": [
+        390,
+        79,
+        414,
+        116
+      ],
+      "source_box_original": [
+        560,
+        2859,
+        584,
+        2896
+      ],
+      "source_size": [
+        24,
+        37
+      ],
+      "size": [
+        24,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": false,
+      "file": "2.png"
+    },
+    "6": {
+      "source_id": "05",
+      "source_box": [
+        578,
+        77,
+        601,
+        116
+      ],
+      "source_box_original": [
+        748,
+        2857,
+        771,
+        2896
+      ],
+      "source_size": [
+        23,
+        39
+      ],
+      "size": [
+        23,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": false,
+      "file": "6.png"
+    },
+    "7": {
+      "source_id": "05",
+      "source_box": [
+        684,
+        79,
+        707,
+        116
+      ],
+      "source_box_original": [
+        854,
+        2859,
+        877,
+        2896
+      ],
+      "source_size": [
+        23,
+        37
+      ],
+      "size": [
+        23,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": false,
+      "file": "7.png"
+    },
+    "9": {
+      "source_id": "05",
+      "source_box": [
+        471,
+        77,
+        495,
+        116
+      ],
+      "source_box_original": [
+        641,
+        2857,
+        665,
+        2896
+      ],
+      "source_size": [
+        24,
+        39
+      ],
+      "size": [
+        24,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": false,
+      "file": "9.png"
+    },
+    "4": {
+      "source_id": "03",
+      "source_box": [
+        546,
+        49,
+        570,
+        87
+      ],
+      "source_box_original": [
+        716,
+        2829,
+        740,
+        2867
+      ],
+      "source_size": [
+        24,
+        38
+      ],
+      "size": [
+        24,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": true,
+      "file": "4.png"
+    },
+    "3": {
+      "source_id": "03",
+      "source_box": [
+        1419,
+        44,
+        1443,
+        83
+      ],
+      "source_box_original": [
+        1589,
+        2824,
+        1613,
+        2863
+      ],
+      "source_size": [
+        24,
+        39
+      ],
+      "size": [
+        24,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": true,
+      "file": "3.png"
+    },
+    "8": {
+      "source_id": "01",
+      "source_box": [
+        470,
+        90,
+        496,
+        129
+      ],
+      "source_box_original": [
+        640,
+        2870,
+        666,
+        2909
+      ],
+      "source_size": [
+        26,
+        39
+      ],
+      "size": [
+        26,
+        36
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 36,
+      "height_aligned": true,
+      "refined": true,
+      "file": "8.png"
+    }
+  },
+  "missing_digits": [
+    "5"
+  ],
+  "target_digit_height": 36,
+  "baseline_top": 1,
+  "baseline_bottom": 36,
+  "height_normalization": {
+    "target_height": 36,
+    "weak_row_threshold": 0.15,
+    "resample": "LANCZOS",
+    "post_sharpen": {
+      "radius": 0.5,
+      "percent": 60
+    },
+    "note": "清除极弱灰边后做1px级纵向归一到36px，不改变字符宽度和来源；保留自然宽窄，在固定槽位内居中。"
+  },
+  "note": "日期数字从2018纸质票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，03提供4/3，01提供8；03/01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前纸质参考日期无数字5，后续遇到含5日期需补清晰纸质参考。"
+}

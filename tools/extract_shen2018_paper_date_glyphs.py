@@ -1,0 +1,250 @@
+# -*- coding: utf-8 -*-
+"""从申长雨 2018 版纸质版参考票日期行提取数字位图字形。
+
+日期数字与会标题/正文的宋体数字不是同一套字形（日期为西文衬线数字），因此
+从纸质票面日期行提取位图，不使用系统字体替代。主参考 05 提供 0/1/2/6/7/9，
+补充参考 03 提供 4/3（2019年04月14日、2029年04月13日），01 提供 8。
+现有纸质参考票日期中没有数字 5，脚本记录 missing_digits；替换时只要求目标日期
+需要的字形齐全，缺失会直接报错。
+
+输出到 assets/cert/shenchangyu_2018_paper/glyphs_date/（PNG+metrics+provenance）。
+"""
+import hashlib
+import json
+import os
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASSET_DIR = os.path.join(ROOT, "assets", "cert", "shenchangyu_2018_paper")
+REFS_DIR = os.path.join(ASSET_DIR, "refs")
+OUT = os.path.join(ASSET_DIR, "glyphs_date")
+
+CROP_BOX_ORIGINAL = (170, 2780, 2280, 2960)
+TARGET_DIGIT_HEIGHT = 36
+BASELINE_TOP = 1
+BASELINE_BOTTOM = 36
+LINE_H = 38
+
+# 补充票面 03/01 的扫描略软；仅记录来源，不额外改变字形轮廓。
+SOURCES = {
+    "05": {
+        "file": "05_date_line.png",
+        "original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+        "alpha_floor": 0.065,
+        "digits": [
+            ("0", (417, 75, 442, 120)),
+            ("1", (447, 75, 464, 120)),
+            ("2", (390, 75, 414, 120)),
+            ("6", (578, 75, 602, 120)),
+            ("7", (684, 75, 708, 120)),
+            ("9", (471, 75, 495, 120)),
+        ],
+    },
+    "03": {
+        "file": "03_date_line.png",
+        "original_name": "03_2018版_第32105085号_茶语岁月_局长_注册日期2019-04-14_带二维码.png",
+        "alpha_floor": 0.17,
+        "refine": True,
+        "digits": [
+            ("4", (546, 45, 570, 100)),
+            ("3", (1418, 40, 1444, 95)),
+        ],
+    },
+    "01": {
+        "file": "01_date_line.png",
+        "original_name": "01_2018版_第25197387号_土豆撸冰_局长_注册日期2018-06-28_无二维码.png",
+        "alpha_floor": 0.14,
+        "refine": True,
+        "digits": [
+            ("8", (469, 70, 496, 140)),
+        ],
+    },
+}
+
+# 每个数字固定的取字来源与出现序号；目标日期 2024/09/07、2034/09/06 需要
+# 0/2/3/4/6/7/9，全部可从纸质参考票取得。
+SELECTION = {
+    "0": ("05", 0),
+    "1": ("05", 1),
+    "2": ("05", 2),
+    "6": ("05", 3),
+    "7": ("05", 4),
+    "9": ("05", 5),
+    "4": ("03", 0),
+    "3": ("03", 1),
+    "8": ("01", 0),
+}
+
+
+def _extract_alpha(gray, box, floor=0.055):
+    x0, y0, x1, y1 = box
+    cut = gray[y0:y1, x0:x1].astype(np.float32)
+    bg = float(np.percentile(cut, 92))
+    ink = float(np.percentile(cut, 3))
+    alpha = np.clip((bg - cut) / max(1.0, bg - ink), 0.0, 1.0)
+    alpha[alpha < floor] = 0.0
+    ys, xs = np.where(alpha > floor)
+    if not len(xs):
+        raise RuntimeError("日期字形框内未检测到墨迹: %r" % (box,))
+    sx1, sx2 = int(xs.min()), int(xs.max()) + 1
+    sy1, sy2 = int(ys.min()), int(ys.max()) + 1
+    return alpha[sy1:sy2, sx1:sx2], (x0 + sx1, y0 + sy1, x0 + sx2, y0 + sy2)
+
+
+def _normalize_digit_height(alpha, target_height=TARGET_DIGIT_HEIGHT):
+    row_strength = alpha.max(axis=1)
+    valid = np.where(row_strength >= 0.15)[0]
+    if len(valid):
+        alpha = alpha[int(valid.min()):int(valid.max()) + 1]
+    height, width = alpha.shape
+    if height == target_height:
+        return alpha
+    img = Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L")
+    img = img.resize((int(width), int(target_height)), Image.LANCZOS)
+    img = img.filter(ImageFilter.UnsharpMask(radius=0.5, percent=60, threshold=0))
+    arr = np.asarray(img, dtype=np.float32) / 255.0
+    arr[arr < 0.02] = 0.0
+    return arr
+
+
+def _refine_scanned_alpha(alpha):
+    img = Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L")
+    img = img.filter(ImageFilter.UnsharpMask(radius=0.6, percent=100, threshold=0))
+    arr = np.asarray(img, dtype=np.float32) / 255.0
+    arr = np.clip((arr - 0.25) / (0.85 - 0.25), 0.0, 1.0)
+    arr[arr < 0.02] = 0.0
+    return arr
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name in os.listdir(OUT):
+        if name.endswith(".png") or name in ("metrics.json", "provenance.json"):
+            os.remove(os.path.join(OUT, name))
+
+    extracted = {}
+    for source_id, source in SOURCES.items():
+        path = os.path.join(REFS_DIR, source["file"])
+        rgb = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+        # 03/01 是彩色扫描，彩边会让灰度提取出现重影；取三通道最大值作为亮度，
+        # 只有三通道都足够暗的像素才算墨迹，可压掉彩边同时保留黑字主体。
+        gray = rgb.max(axis=2) if source_id in ("03", "01") else \
+            (rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114)
+        items = []
+        for char, box in source["digits"]:
+            alpha, tight = _extract_alpha(gray, box, source["alpha_floor"])
+            items.append({
+                "index": len(items),
+                "char": char,
+                "box": [int(v) for v in tight],
+                "alpha": alpha,
+                "source_size": [int(alpha.shape[1]), int(alpha.shape[0])],
+            })
+        extracted[source_id] = items
+
+    chosen = {}
+    for digit, (source_id, idx) in SELECTION.items():
+        item = extracted[source_id][idx]
+        if item["char"] != digit:
+            raise RuntimeError("取字表校验失败：%s[%s][%d] 实际是 %s"
+                               % (digit, source_id, idx, item["char"]))
+        alpha = item["alpha"]
+        if SOURCES[source_id].get("refine"):
+            alpha = _refine_scanned_alpha(alpha)
+        alpha = _normalize_digit_height(alpha)
+        if alpha.shape[0] != TARGET_DIGIT_HEIGHT:
+            raise RuntimeError("日期字形 %s 高度归一失败：%r" % (digit, alpha.shape))
+        chosen[digit] = {
+            "source_id": source_id,
+            "source_item": item,
+            "alpha": alpha,
+        }
+
+    for digit, item in chosen.items():
+        alpha = item["alpha"]
+        Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L").save(
+            os.path.join(OUT, digit + ".png")
+        )
+
+    all_digits = "0123456789"
+    missing = [d for d in all_digits if d not in chosen]
+    metrics = {
+        "line_h": LINE_H,
+        "digit_height": TARGET_DIGIT_HEIGHT,
+        "baseline_top": BASELINE_TOP,
+        "baseline_bottom": BASELINE_BOTTOM,
+        "digit_align": "center",
+        "files": {d: d + ".png" for d in sorted(chosen)},
+        "missing_digits": missing,
+        "note": "申长雨2018版纸质版日期行西文衬线数字；05提供0/1/2/6/7/9，03提供4/3，01提供8；"
+                "统一36px高、顶部1/底部36对齐；未用系统字体；当前纸质参考日期无数字5。",
+    }
+    with open(os.path.join(OUT, "metrics.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(metrics, fh, ensure_ascii=False, indent=2)
+
+    source_records = {}
+    for source_id, source in SOURCES.items():
+        path = os.path.join(REFS_DIR, source["file"])
+        source_records[source_id] = {
+            "file": os.path.relpath(path, ROOT).replace("\\", "/"),
+            "original_name": source["original_name"],
+            "crop_box_original": list(CROP_BOX_ORIGINAL),
+            "source_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
+            "alpha_floor": source["alpha_floor"],
+            "refined": bool(source.get("refine")),
+        }
+        if source.get("refine"):
+            source_records[source_id]["clarity_refinement"] = {
+                "unsharp_radius": 0.6,
+                "unsharp_percent": 100,
+                "levels_black": 0.25,
+                "levels_white": 0.85,
+                "color_handling": "03/01彩色扫描取RGB三通道最大值作为墨迹亮度，压掉彩边重影",
+            }
+
+    glyph_records = {}
+    for digit, item in chosen.items():
+        src = item["source_item"]
+        glyph_records[digit] = {
+            "source_id": item["source_id"],
+            "source_box": src["box"],
+            "source_box_original": [src["box"][i] + CROP_BOX_ORIGINAL[i % 2] for i in range(4)],
+            "source_size": src["source_size"],
+            "size": [int(item["alpha"].shape[1]), int(item["alpha"].shape[0])],
+            "top_in_line": BASELINE_TOP,
+            "bottom_in_line": BASELINE_BOTTOM,
+            "height_aligned": True,
+            "refined": bool(SOURCES[item["source_id"]].get("refine")),
+            "file": digit + ".png",
+        }
+
+    provenance = {
+        "reference_type": "申长雨2018版纸质版日期行数字（年/月/日）",
+        "sources": source_records,
+        "glyphs": glyph_records,
+        "missing_digits": missing,
+        "target_digit_height": TARGET_DIGIT_HEIGHT,
+        "baseline_top": BASELINE_TOP,
+        "baseline_bottom": BASELINE_BOTTOM,
+        "height_normalization": {
+            "target_height": TARGET_DIGIT_HEIGHT,
+            "weak_row_threshold": 0.15,
+            "resample": "LANCZOS",
+            "post_sharpen": {"radius": 0.5, "percent": 60},
+            "note": "清除极弱灰边后做1px级纵向归一到36px，不改变字符宽度和来源；保留自然宽窄，在固定槽位内居中。",
+        },
+        "note": "日期数字从2018纸质票面日期行提取，未使用系统字体替代；05提供0/1/2/6/7/9，03提供4/3，01提供8；"
+                "03/01彩色扫描取RGB最大值压彩边并做检索锐化/色阶收紧；当前纸质参考日期无数字5，后续遇到含5日期需补清晰纸质参考。",
+    }
+    with open(os.path.join(OUT, "provenance.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(provenance, fh, ensure_ascii=False, indent=2)
+
+    print("extracted digits:", " ".join(sorted(chosen)))
+    print("missing digits:", ",".join(missing) if missing else "none")
+    print("out:", OUT)
+
+
+if __name__ == "__main__":
+    main()
