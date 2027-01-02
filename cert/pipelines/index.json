@@ -80,7 +80,7 @@
           "id": "replace_region8_registrant",
           "kind": "dedicated_script",
           "script": "tools/replace_shen2018_paper_registrant.py",
-          "note": "区域8注册人名称：输入区域7输出，读取76915744官方记录appPerson，只替换“注 册 人”右侧名称，使用匹配宋体56px、字距-1.5px和打印质感；左侧标签与其余区域保留原像素，清理框内去旧后排新，输出区域8。"
+          "note": "区域8注册人名称：输入区域7输出，读取76915744官方记录appPerson，只替换“注 册 人”右侧名称，使用匹配宋体58px、字距-3.7px和打印质感；左侧标签与其余区域保留原像素，清理框内去旧后排新，输出区域8。"
         }
       ],
       "gaps": [

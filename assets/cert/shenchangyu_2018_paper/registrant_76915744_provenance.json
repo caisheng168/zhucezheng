@@ -4,15 +4,15 @@
   "tm_name": "赖茅",
   "registrant_name": "中国贵州茅台酒厂（集团）有限责任公司",
   "font": "C:\\Windows\\Fonts\\simsun.ttc",
-  "font_size": 56,
-  "spacing": -1.5,
+  "font_size": 58,
+  "spacing": -3.7,
   "position": [
     559,
-    2166
+    2165
   ],
   "mask_size": [
-    969,
-    52
+    967,
+    54
   ],
   "old_name_bbox": [
     559,
@@ -22,9 +22,9 @@
   ],
   "new_name_bbox": [
     559,
-    2166,
-    1527,
-    2218
+    2165,
+    1525,
+    2219
   ],
   "clean_region": [
     545,
@@ -41,18 +41,18 @@
   "print_texture": {
     "seed": 20270209,
     "blur": 0.42,
-    "gamma": 0.84,
+    "gamma": 1.08,
     "opacity": 0.98,
-    "halo": 0.055,
+    "halo": 0.045,
     "edge": 0.055,
     "grain_strength": 0.1,
     "noise_strength": 0.03,
     "lowfreq_strength": 0.04
   },
   "ink_color": [
-    12,
-    13,
-    11
+    8,
+    9,
+    8
   ],
   "label_keep": [
     180,
@@ -63,8 +63,8 @@
   "diff_bbox": [
     551,
     2158,
-    1528,
+    1526,
     2230
   ],
-  "note": "区域8仅替换注册人名称；“注 册 人”标签和其余区域保持原像素；名称使用匹配宋体56px/字距-1.5px并加打印质感。"
+  "note": "区域8仅替换注册人名称；“注 册 人”标签和其余区域保持原像素；名称使用匹配宋体58px/字距-3.7px并加打印质感；旧名称测试墨迹与票面同为696×54px。"
 }

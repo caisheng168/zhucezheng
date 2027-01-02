@@ -2,7 +2,8 @@
 """替换申长雨 2018 版【纸质版】区域8：注册人名称。
 
 只替换“注 册 人”标签右侧的名称；左侧“注 册 人”保留原票像素。名称使用原票匹配
-的宋体 56px、字距 -1.5px，并按原票打印质感参数落在固定版位；不碰其他区域。
+的宋体 58px、字距 -3.7px（旧名称测试墨迹与票面同为 696×54px），并按原票打印质感
+参数落在固定版位；不碰其他区域。
 
 样本数据来自注册号 76915744 官方记录 assets/cert/shenchangyu_2018_paper/
 reg_76915744_old.json 的 appPerson 字段。
@@ -29,17 +30,17 @@ FONT_PATH = r"C:\Windows\Fonts\simsun.ttc"
 # 纸纹来源使用正下方同尺寸空白纸带。
 CLEAN_REGION = (545, 2158, 1275, 2230)
 TEXTURE_SOURCE = (545, 2245, 1275, 2317)
-NAME_FONT_SIZE = 56
-NAME_SPACING = -1.5
+NAME_FONT_SIZE = 58
+NAME_SPACING = -3.7
 NAME_INK_LEFT = 559
-NAME_TOP = 2166
-NAME_INK_COLOR = (12, 13, 11)
+NAME_TOP = 2165
+NAME_INK_COLOR = (8, 9, 8)
 NAME_PRINT = {
     "seed": 20270209,
     "blur": 0.42,
-    "gamma": 0.84,
+    "gamma": 1.08,
     "opacity": 0.98,
-    "halo": 0.055,
+    "halo": 0.045,
     "edge": 0.055,
     "grain_strength": 0.10,
     "noise_strength": 0.03,
@@ -166,7 +167,7 @@ def build(base_path=DEFAULT_BASE, out_path=DEFAULT_OUT, record_path=DEFAULT_RECO
         "label_keep": list(LABEL_KEEP),
         "diff_bbox": diff_bbox,
         "note": "区域8仅替换注册人名称；“注 册 人”标签和其余区域保持原像素；"
-                "名称使用匹配宋体56px/字距-1.5px并加打印质感。",
+                "名称使用匹配宋体58px/字距-3.7px并加打印质感；旧名称测试墨迹与票面同为696×54px。",
     }
     with open(os.path.join(PREVIEW, "registrant_76915744_provenance.json"), "w", encoding="utf-8") as fh:
         json.dump(record, fh, ensure_ascii=False, indent=2)
