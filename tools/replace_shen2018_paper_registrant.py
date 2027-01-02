@@ -33,7 +33,8 @@ TEXTURE_SOURCE = (545, 2245, 1275, 2317)
 NAME_FONT_SIZE = 58
 NAME_SPACING = -3.7
 NAME_INK_LEFT = 559
-NAME_TOP = 2165
+# 标签“注 册 人”墨迹顶部在 y=2168；名称下移3px与标签上对齐。
+NAME_TOP = 2168
 NAME_INK_COLOR = (8, 9, 8)
 NAME_PRINT = {
     "seed": 20270209,
@@ -167,7 +168,8 @@ def build(base_path=DEFAULT_BASE, out_path=DEFAULT_OUT, record_path=DEFAULT_RECO
         "label_keep": list(LABEL_KEEP),
         "diff_bbox": diff_bbox,
         "note": "区域8仅替换注册人名称；“注 册 人”标签和其余区域保持原像素；"
-                "名称使用匹配宋体58px/字距-3.7px并加打印质感；旧名称测试墨迹与票面同为696×54px。",
+                "名称使用匹配宋体58px/字距-3.7px并加打印质感；旧名称测试墨迹与票面同为696×54px。"
+                "顶部由y=2165下移到y=2168，使名称与标签“注 册 人”顶部(2168)对齐。",
     }
     with open(os.path.join(PREVIEW, "registrant_76915744_provenance.json"), "w", encoding="utf-8") as fh:
         json.dump(record, fh, ensure_ascii=False, indent=2)

@@ -32,8 +32,9 @@ CLEAN_REGION = (552, 2417, 1802, 2486)
 TEXTURE_SOURCE = (552, 2240, 1802, 2309)
 ADDR_FONT_SIZE = 58
 ADDR_SPACING = -3.45
-ADDR_INK_LEFT = 560
-ADDR_TOP = 2424
+# 与注册人名称“中”的首字左缘对齐；标签“注册人地址”顶部在y=2428，地址下移4px与标签上对齐。
+ADDR_INK_LEFT = 559
+ADDR_TOP = 2428
 ADDR_INK_COLOR = (16, 17, 15)
 ADDR_PRINT = {
     "seed": 20270210,
@@ -171,7 +172,8 @@ def build(base_path=DEFAULT_BASE, out_path=DEFAULT_OUT, record_path=DEFAULT_RECO
         "label_keep": list(LABEL_KEEP),
         "diff_bbox": diff_bbox,
         "note": "区域9仅替换注册人地址；“注册人地址”标签和其余区域保持原像素；"
-                "地址使用匹配宋体58px/字距-3.45px并加打印质感。",
+                "地址使用匹配宋体58px/字距-3.45px并加打印质感。首字左缘调整到x=559与注册人“中”对齐；"
+                "顶部由y=2424下移到y=2428，与标签“注册人地址”顶部(2428)上对齐。",
     }
     with open(os.path.join(PREVIEW, "address_76915744_provenance.json"), "w", encoding="utf-8") as fh:
         json.dump(record, fh, ensure_ascii=False, indent=2)
