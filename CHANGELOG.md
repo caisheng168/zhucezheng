@@ -2,6 +2,12 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 用整证入口生成76915744纸质版完整证书
+
+- 通过 `python tools/build_shen2018_paper_full.py 76915744` 重新生成整页2480×3507纸质版完整证书：`assets/cert/shenchangyu_2018_paper/full_76915744.png`；基于76915744旧库记录，第33类，注册日期2024-09-07、有效期至2034-09-06，图样为76915744官方横向“赖茅”LOGO，注册人地址自动采用用户确认的“贵州省仁怀市茅台镇迎宾路1号”。
+- 生成预览 `full_76915744_preview.jpg`、原模板对照 `compare_76915744_full.png`、生成记录 `full_76915744_provenance.json`。
+- 校验：二维码解码 `https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=76915744&&barCode=B1021TMZC00000076915744ZCZC0100016`，PDF417解码 `B1021TMZC00000076915744ZCZC0100016`，文件大小约2.9MB。
+
 ## 2027-01-02 — 申长雨V5.1注册证默认出纸质版，电子版改为备选
 
 ### 通道切换
