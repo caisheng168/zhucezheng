@@ -15,7 +15,7 @@ import json
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSET_DIR = os.path.join(ROOT, "assets", "cert", "shenchangyu_2018_paper")
@@ -34,6 +34,12 @@ SUPP_LINE_TOP = 11  # 原图文字行顶部 471 相对裁切顶部 460 的偏移
 # 右端 8 位于 y471..495，左端 4 位于 y474..497；票面有轻微倾斜，
 # 归一化到主参考图数字基线后，4、8 分别使用 1px、0px 的顶对齐偏移。
 SUPP_TOPS = {"4": 1, "8": 0}
+# 06 参考图的编码文字比主参考图略软；4、8 仅做扫描锐化与色阶收紧，
+# 用来匹配主参考图数字的边缘锐度、中间灰占比和墨量，不改变来源字形。
+SUPP_SHARPEN_RADIUS = 0.7
+SUPP_SHARPEN_PERCENT = 100
+SUPP_LEVEL_BLACK = 0.25
+SUPP_LEVEL_WHITE = 0.85
 
 # 编码文字在原图中的行范围与列切分阈值。
 LINE_Y0, LINE_Y1 = 480, 520
@@ -87,6 +93,22 @@ def _extract_alpha(arr, box):
     sx1, sx2 = int(xs.min()), int(xs.max()) + 1
     sy1, sy2 = int(ys.min()), int(ys.max()) + 1
     return alpha[sy1:sy2, sx1:sx2], (x1 + sx1, y1 + sy1, x1 + sx2, y1 + sy2)
+
+
+def _refine_supplemental_alpha(alpha):
+    """收紧补充票面字形的灰边，使 4/8 的边缘锐度和墨量与主票面数字一致。"""
+    image = Image.fromarray(np.uint8(np.clip(alpha * 255.0 + 0.5, 0, 255)), "L")
+    image = image.filter(
+        ImageFilter.UnsharpMask(
+            radius=SUPP_SHARPEN_RADIUS,
+            percent=SUPP_SHARPEN_PERCENT,
+            threshold=0,
+        )
+    )
+    arr = np.asarray(image, dtype=np.float32) / 255.0
+    arr = np.clip((arr - SUPP_LEVEL_BLACK) / (SUPP_LEVEL_WHITE - SUPP_LEVEL_BLACK), 0.0, 1.0)
+    arr[arr < 0.02] = 0.0
+    return arr
 
 
 def main():
@@ -156,6 +178,7 @@ def main():
             raise RuntimeError("补充字符 %r 第 %d 位没有行墨迹" % (ch, i))
         y1, y2 = SUPP_LINE_Y0 + int(cols.min()), SUPP_LINE_Y0 + int(cols.max()) + 1
         alpha, tight_box = _extract_alpha(supp_arr, (a, y1, b, y2))
+        alpha = _refine_supplemental_alpha(alpha)
         supp_chosen[ch] = (i, tight_box, alpha)
     for ch, (idx, box, alpha) in supp_chosen.items():
         chosen[ch] = (idx, box, alpha)
@@ -220,6 +243,13 @@ def main():
             "reference_text": SUPP_REF_TEXT,
             "reference_text_bbox_original": [343, 471, 838, 496],
             "line_top_original": 471,
+            "clarity_refinement": {
+                "unsharp_radius": SUPP_SHARPEN_RADIUS,
+                "unsharp_percent": SUPP_SHARPEN_PERCENT,
+                "levels_black": SUPP_LEVEL_BLACK,
+                "levels_white": SUPP_LEVEL_WHITE,
+                "note": "仅对补充票面 4、8 做扫描锐化与色阶收紧，不改变来源轮廓，不使用字体替换",
+            },
             "glyphs": {
                 ch: {
                     "occurrence_index": idx,

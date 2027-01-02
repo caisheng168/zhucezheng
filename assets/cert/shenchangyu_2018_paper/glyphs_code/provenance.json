@@ -274,6 +274,13 @@
       496
     ],
     "line_top_original": 471,
+    "clarity_refinement": {
+      "unsharp_radius": 0.7,
+      "unsharp_percent": 100,
+      "levels_black": 0.25,
+      "levels_white": 0.85,
+      "note": "仅对补充票面 4、8 做扫描锐化与色阶收紧，不改变来源轮廓，不使用字体替换"
+    },
     "glyphs": {
       "4": {
         "occurrence_index": 6,
