@@ -31,9 +31,9 @@ SUPP_SOURCE_NAME = "06_2018版_第34630637号_麻小野_局长_注册日期2019-
 SUPP_CROP_ORIGINAL_BOX = (300, 460, 850, 510)
 SUPP_LINE_Y0, SUPP_LINE_Y1 = 8, 42
 SUPP_LINE_TOP = 11  # 原图文字行顶部 471 相对裁切顶部 460 的偏移
-# 右端 8 位于 y471..495，左端 4 位于 y474..497；票面有轻微倾斜，
-# 归一化到主参考图数字基线后，4、8 分别使用 1px、0px 的顶对齐偏移。
-SUPP_TOPS = {"4": 1, "8": 0}
+# 票面扫描存在轻微倾斜，原字形底部并不完全齐平；输出统一把所有字母和
+# 数字的最后一行墨迹对齐到该行号（0 基），避免 C 下沉、部分数字上浮。
+BASELINE_BOTTOM = 25
 # 06 参考图的编码文字比主参考图略软；4、8 仅做扫描锐化与色阶收紧，
 # 用来匹配主参考图数字的边缘锐度、中间灰占比和墨量，不改变来源字形。
 SUPP_SHARPEN_RADIUS = 0.7
@@ -197,7 +197,11 @@ def main():
         if ch.isdigit():
             advances[ch] = DIGIT_CELL
         files[ch] = "star.png" if ch == "*" else ch + ".png"
-        tops[ch] = SUPP_TOPS[ch] if ch in supp_chosen and ch in SUPP_TOPS else int(box[1] - LINE_TOP)
+        if ch.isalnum():
+            # 字母和数字统一按底部对齐，top 由字形高度反推，保证同一条底线。
+            tops[ch] = BASELINE_BOTTOM + 1 - int(alpha.shape[0])
+        else:
+            tops[ch] = int(box[1] - LINE_TOP)
 
     missing_digits = [d for d in "0123456789" if d not in chosen]
     metrics = {
@@ -225,6 +229,8 @@ def main():
         "reference_text": REF_TEXT,
         "reference_text_bbox": [295, 486, 793, 513],
         "line_top": LINE_TOP,
+        "baseline_bottom": BASELINE_BOTTOM,
+        "alignment_note": "字母与数字统一按底部墨迹对齐到底行25；星号保留参考票面的顶部位置，不参与基线对齐。",
         "glyphs": {
             ch: {
                 "occurrence_index": idx,
@@ -261,7 +267,8 @@ def main():
                         int(box[3] + SUPP_CROP_ORIGINAL_BOX[1]),
                     ],
                     "size": [int(alpha.shape[1]), int(alpha.shape[0])],
-                    "normalized_top": SUPP_TOPS[ch],
+                    "normalized_bottom": BASELINE_BOTTOM,
+                    "top_in_line": tops[ch],
                 }
                 for ch, (idx, box, alpha) in sorted(supp_chosen.items())
             },

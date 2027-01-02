@@ -14,6 +14,8 @@
     513
   ],
   "line_top": 486,
+  "baseline_bottom": 25,
+  "alignment_note": "字母与数字统一按底部墨迹对齐到底行25；星号保留参考票面的顶部位置，不参与基线对齐。",
   "glyphs": {
     "*": {
       "occurrence_index": 0,
@@ -300,7 +302,8 @@
           17,
           24
         ],
-        "normalized_top": 1
+        "normalized_bottom": 25,
+        "top_in_line": 2
       },
       "8": {
         "occurrence_index": 20,
@@ -320,7 +323,8 @@
           17,
           25
         ],
-        "normalized_top": 0
+        "normalized_bottom": 25,
+        "top_in_line": 1
       }
     }
   },
