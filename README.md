@@ -136,7 +136,7 @@ tools/
 
 cert/
   42500948.json         申长雨注册证【电子版】默认版式配置（字段坐标、字体、字号）
-  shenchangyu_2018_paper.json  申长雨2018版【纸质版】备用通道（partial，当前区域1+3+5+6+7）
+  shenchangyu_2018_paper.json  申长雨2018版【纸质版】备用通道（partial，当前区域1+3+5+6+7+8）
   ext_template.json     续展证明版式配置
   templates/index.json  签发人模板索引 + 注册证版式版本索引（V0~V7）
   pipelines/index.json  专用/通用出图管线登记（步骤、状态、缺口）

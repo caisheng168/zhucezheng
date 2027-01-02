@@ -1,0 +1,70 @@
+{
+  "region_id": 8,
+  "reg_no": "76915744",
+  "tm_name": "赖茅",
+  "registrant_name": "中国贵州茅台酒厂（集团）有限责任公司",
+  "font": "C:\\Windows\\Fonts\\simsun.ttc",
+  "font_size": 56,
+  "spacing": -1.5,
+  "position": [
+    559,
+    2166
+  ],
+  "mask_size": [
+    969,
+    52
+  ],
+  "old_name_bbox": [
+    559,
+    2165,
+    1255,
+    2219
+  ],
+  "new_name_bbox": [
+    559,
+    2166,
+    1527,
+    2218
+  ],
+  "clean_region": [
+    545,
+    2158,
+    1275,
+    2230
+  ],
+  "texture_source": [
+    545,
+    2245,
+    1275,
+    2317
+  ],
+  "print_texture": {
+    "seed": 20270209,
+    "blur": 0.42,
+    "gamma": 0.84,
+    "opacity": 0.98,
+    "halo": 0.055,
+    "edge": 0.055,
+    "grain_strength": 0.1,
+    "noise_strength": 0.03,
+    "lowfreq_strength": 0.04
+  },
+  "ink_color": [
+    12,
+    13,
+    11
+  ],
+  "label_keep": [
+    180,
+    2160,
+    525,
+    2235
+  ],
+  "diff_bbox": [
+    551,
+    2158,
+    1528,
+    2230
+  ],
+  "note": "区域8仅替换注册人名称；“注 册 人”标签和其余区域保持原像素；名称使用匹配宋体56px/字距-1.5px并加打印质感。"
+}
