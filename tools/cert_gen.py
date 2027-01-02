@@ -778,7 +778,13 @@ def build(cfg, out_path=None, probe=False):
                     img = add_paper_texture(img, region, f["paper_source"], f.get("texture_blur", 3.0),
                                             f.get("texture_feather", 4.0))
             mask = render_glyph_line(val_s, f["glyph_dir"])
-            pos = tuple(f.get("pos", (region[0], region[1])))
+            pos = list(f.get("pos", (region[0], region[1])))
+            center_box = f.get("center_box")
+            if center_box:
+                # 可选的横向固定区域居中：适配不同位数的注册号，保持括号左右间距。
+                pos[0] = int(round(float(center_box[0]) +
+                                   (float(center_box[1]) - float(center_box[0]) - mask.width) / 2.0))
+            pos = tuple(pos)
             col = tuple(f["color"]) if f.get("color") else ink_color(arr0, region)
             tex = f.get("print_texture")
             if isinstance(tex, dict) and tex.get("enabled", True):

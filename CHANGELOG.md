@@ -2,6 +2,26 @@
 
 > 每次更新都要在顶部新增一条记录，写清楚本次优化了哪些功能、改了什么、有什么影响。
 
+## 2027-01-02 — 新增纸质版区域3（右上注册号）位图数字字形
+
+### 变更内容
+- 为申长雨2018版**【纸质版】备用通道** `cert/shenchangyu_2018_paper.json` 增加区域3（右上注册号）：仅替换“第/号”之间数字，保留“第/号”原像素；其他未确认区域继续使用参考底图。
+- 新增 `tools/extract_shen2018_paper_regno_glyphs.py`，从2018纸质票面提取数字位图（不使用系统字体替换）：
+  - 主参考 `05_2018版_第32261326号` 提供 `1/2/3/6`；
+  - 补充 `04_2018版_第32261327号` 提供 `7`（保持原像素，不额外锐化）；
+  - `06_2018版_第34630637号` 提供 `4/0`；`01_2018版_第25197387号` 提供 `5/8/9`；
+  - 01/06补充票面字形做统一清晰度精修：UnsharpMask(radius=0.7, percent=100) + levels(0.25/0.85)；03/02因扫描过软未采用。
+- 数字统一 `42px` 高（画布行高 `44px`，顶部 `1`/底部 `42`），固定字格 `30.5px` 居中，保留数字自然宽窄；`4`/`7`/`8`/`5`/`9` 的轮廓、清晰度与左右间距按参考校准。
+- 新增补充参考条裁片：`assets/cert/shenchangyu_2018_paper/refs/01_25197387_regno_text.png`、`04_32261327_regno_text.png`、`06_34630637_regno_text.png`；输出 `glyphs_regno/0.png..9.png`、`metrics.json`、`provenance.json`（记录来源、SHA、原图框、清晰度精修、高度归一、字格参数）。缺数字时仍直接报错。
+- `tools/cert_gen.py` 的 `glyph_line` 分支新增可选 `center_box` 横向居中逻辑，适配不同位数并保持括号左右间距；区域3配置：`region=[1824,422,2078,480]`、`pos=[1829,427]`、`center_box=[1829,2071]`，纸面清理与打印质感参数（seed=20270204）同步设置。
+- 模板配置注释、`cert/pipelines/index.json`、`README.md`、`cert/templates/README.md`、`cert/pipelines/README.md` 同步标注当前已实现区域1、3；模板继续 `generation_scope=partial`。
+
+### 验证结果
+- `python -m py_compile tools/cert_gen.py tools/extract_shen2018_paper_regno_glyphs.py` 通过；新字形提取输出 `extracted digits: 0 1 2 3 4 5 6 7 8 9`、`missing digits: none`。
+- 生成 `assets/cert/out_shenchangyu_2018_paper_region3.png`（2480×3507）；区域3数字墨迹实测 `x=1831..2071,y=428..470`（与参考 `x=1831..2071,y=428..470` 一致），8位字形高42px；相对区域1输出差异仅区域3（bbox `(1822,420)-(2080,482)`）。
+- PDF417 仍解码为 `B2151TMZC00000032261326ZCZC0100012`；变长测试 `34630637`、`458901` 居中正常，缺 `4` 的临时字形目录正确抛出 `位图字形缺失...4`。
+- 已生成 `assets/cert/shenchangyu_2018_paper/compare_regno.png`、`_regno_out_5x.png`、`_regno_length_test.png`、`full_region3_preview.jpg`。
+
 ## 2027-01-02 — 统一纸质版区域1字母和数字上下双边对齐
 
 ### 问题与目标

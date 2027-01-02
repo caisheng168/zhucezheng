@@ -1,0 +1,384 @@
+{
+  "reference_type": "申长雨2018版纸质版右上注册号（第 号之间数字）",
+  "sources": {
+    "05": {
+      "file": "assets/cert/shenchangyu_2018_paper/template.jpg",
+      "sha256": "28e9288b8f91717826c4b169d55a372dfdff878758649965072be0f1d8b637f0",
+      "original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+      "reference_text": "32261326",
+      "crop_box_original": null,
+      "threshold": 190,
+      "refined": false
+    },
+    "04": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/04_32261327_regno_text.png",
+      "sha256": "4733379cbdd674263b0af3cce5e3898efb74c48ad85abb8630418c9870a948b1",
+      "original_name": "04_2018版_第32261327号_抱汁汁_局长_注册日期2019-06-07_35类_带二维码.png",
+      "reference_text": "32261327",
+      "crop_box_original": [
+        1650,
+        420,
+        2280,
+        500
+      ],
+      "threshold": 190,
+      "refined": false
+    },
+    "06": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/06_34630637_regno_text.png",
+      "sha256": "6fccb629e21443a40b73500dc0538731970daea08d08ded3cad559de2e8eb999",
+      "original_name": "06_2018版_第34630637号_麻小野_局长_注册日期2019-06-28_带二维码.png",
+      "reference_text": "34630637",
+      "crop_box_original": [
+        1700,
+        390,
+        2300,
+        470
+      ],
+      "threshold": 190,
+      "refined": true,
+      "clarity_refinement": {
+        "unsharp_radius": 0.7,
+        "unsharp_percent": 100,
+        "levels_black": 0.25,
+        "levels_white": 0.85,
+        "note": "仅对01/06补充票面数字做扫描锐化与色阶收紧，不改变来源轮廓、不使用字体替换"
+      }
+    },
+    "01": {
+      "file": "assets/cert/shenchangyu_2018_paper/refs/01_25197387_regno_text.png",
+      "sha256": "7e94060e37f0f9cc086269da70b03d9c3d9f5f07407db20a548a4af25eb03108",
+      "original_name": "01_2018版_第25197387号_土豆撸冰_局长_注册日期2018-06-28_无二维码.png",
+      "reference_text": "25197387",
+      "crop_box_original": [
+        1650,
+        420,
+        2280,
+        495
+      ],
+      "threshold": 190,
+      "refined": true,
+      "clarity_refinement": {
+        "unsharp_radius": 0.7,
+        "unsharp_percent": 100,
+        "levels_black": 0.25,
+        "levels_white": 0.85,
+        "note": "仅对01/06补充票面数字做扫描锐化与色阶收紧，不改变来源轮廓、不使用字体替换"
+      }
+    }
+  },
+  "glyphs": {
+    "0": {
+      "source_id": "06",
+      "source_original_name": "06_2018版_第34630637号_麻小野_局长_注册日期2019-06-28_带二维码.png",
+      "source_box": [
+        293,
+        20,
+        321,
+        62
+      ],
+      "source_box_original": [
+        1993,
+        410,
+        2021,
+        452
+      ],
+      "source_size": [
+        28,
+        42
+      ],
+      "size": [
+        28,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": true,
+      "file": "0.png"
+    },
+    "1": {
+      "source_id": "05",
+      "source_original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+      "source_box": [
+        1956,
+        428,
+        1974,
+        469
+      ],
+      "source_box_original": [
+        1956,
+        428,
+        1974,
+        469
+      ],
+      "source_size": [
+        18,
+        41
+      ],
+      "size": [
+        18,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": false,
+      "file": "1.png"
+    },
+    "2": {
+      "source_id": "05",
+      "source_original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+      "source_box": [
+        1862,
+        428,
+        1888,
+        469
+      ],
+      "source_box_original": [
+        1862,
+        428,
+        1888,
+        469
+      ],
+      "source_size": [
+        26,
+        41
+      ],
+      "size": [
+        26,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": false,
+      "file": "2.png"
+    },
+    "3": {
+      "source_id": "05",
+      "source_original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+      "source_box": [
+        1831,
+        428,
+        1857,
+        470
+      ],
+      "source_box_original": [
+        1831,
+        428,
+        1857,
+        470
+      ],
+      "source_size": [
+        26,
+        42
+      ],
+      "size": [
+        26,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": false,
+      "file": "3.png"
+    },
+    "4": {
+      "source_id": "06",
+      "source_original_name": "06_2018版_第34630637号_麻小野_局长_注册日期2019-06-28_带二维码.png",
+      "source_box": [
+        203,
+        20,
+        230,
+        62
+      ],
+      "source_box_original": [
+        1903,
+        410,
+        1930,
+        452
+      ],
+      "source_size": [
+        27,
+        42
+      ],
+      "size": [
+        27,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": true,
+      "file": "4.png"
+    },
+    "5": {
+      "source_id": "01",
+      "source_original_name": "01_2018版_第25197387号_土豆撸冰_局长_注册日期2018-06-28_无二维码.png",
+      "source_box": [
+        211,
+        18,
+        236,
+        59
+      ],
+      "source_box_original": [
+        1861,
+        438,
+        1886,
+        479
+      ],
+      "source_size": [
+        25,
+        41
+      ],
+      "size": [
+        25,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": true,
+      "file": "5.png"
+    },
+    "6": {
+      "source_id": "05",
+      "source_original_name": "05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
+      "source_box": [
+        1923,
+        428,
+        1949,
+        470
+      ],
+      "source_box_original": [
+        1923,
+        428,
+        1949,
+        470
+      ],
+      "source_size": [
+        26,
+        42
+      ],
+      "size": [
+        26,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": false,
+      "file": "6.png"
+    },
+    "7": {
+      "source_id": "04",
+      "source_original_name": "04_2018版_第32261327号_抱汁汁_局长_注册日期2019-06-07_35类_带二维码.png",
+      "source_box": [
+        400,
+        22,
+        426,
+        63
+      ],
+      "source_box_original": [
+        2050,
+        442,
+        2076,
+        483
+      ],
+      "source_size": [
+        26,
+        41
+      ],
+      "size": [
+        26,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": false,
+      "file": "7.png"
+    },
+    "8": {
+      "source_id": "01",
+      "source_original_name": "01_2018版_第25197387号_土豆撸冰_局长_注册日期2018-06-28_无二维码.png",
+      "source_box": [
+        365,
+        16,
+        390,
+        58
+      ],
+      "source_box_original": [
+        2015,
+        436,
+        2040,
+        478
+      ],
+      "source_size": [
+        25,
+        42
+      ],
+      "size": [
+        25,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": true,
+      "file": "8.png"
+    },
+    "9": {
+      "source_id": "01",
+      "source_original_name": "01_2018版_第25197387号_土豆撸冰_局长_注册日期2018-06-28_无二维码.png",
+      "source_box": [
+        273,
+        17,
+        298,
+        58
+      ],
+      "source_box_original": [
+        1923,
+        437,
+        1948,
+        478
+      ],
+      "source_size": [
+        25,
+        41
+      ],
+      "size": [
+        25,
+        42
+      ],
+      "top_in_line": 1,
+      "bottom_in_line": 42,
+      "height_aligned": true,
+      "refined": true,
+      "file": "9.png"
+    }
+  },
+  "line_top": 427,
+  "line_x": 1829,
+  "center_box": [
+    1829,
+    2071
+  ],
+  "target_digit_height": 42,
+  "baseline_top": 1,
+  "baseline_bottom": 42,
+  "digit_cell": 30.5,
+  "digit_align": "center",
+  "height_normalization": {
+    "target_height": 42,
+    "weak_row_threshold": 0.15,
+    "resample": "LANCZOS",
+    "post_sharpen": {
+      "radius": 0.5,
+      "percent": 60
+    },
+    "note": "清除顶部/底部极弱灰边后仅做1px级纵向归一到42px，不改变字形来源和字符宽度；保留数字自然宽窄，在30.5px固定字格内居中。"
+  },
+  "note": "主参考05提供1/2/3/6，04提供7，06提供4/0，01提供5/8/9；所有字形来自2018纸质票面，未使用系统字体替代。第/号原票面字符不做字形替换。"
+}
