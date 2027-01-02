@@ -33,6 +33,20 @@
 - PDF417 仍解码 `B2151TMZC00000032261326ZCZC0100012`；缺字5报错测试通过；输出尺寸2480×3507。
 - 更新 `compare_dates_76915744.png`、`full_region10_preview.jpg`、`date_76915744_provenance.json`；配置注释、模板说明、管线索引、缺件清单同步把纸质版样张进度更新到 区域1+3+5+6+7+8+9+10，并在管线中登记区域10步骤。
 
+## 2027-01-02 — 完成区域14左下二维码：提取原码、固定槽位并按电子版规则替换
+
+### 提取与固定槽位
+- 新增 `tools/extract_shen2018_paper_qr_area.py`：从区域10输出定位原二维码，阈值100实测墨迹框 `(215,3082)-(509,3376)`，尺寸 **294×294px**，与页面内边距和上方“局长”标签位置核对通过。
+- 保存1:1原二维码裁片 `assets/cert/shenchangyu_2018_paper/qr_original_32261326.png` 与槽位记录 `qr_area_metrics.json`；后续替换必须使用固定位置 `(215,3082)`、固定尺寸294×294，保持与旧码对齐。
+- 原二维码不能自动解码，裁片只作尺寸和位置参照，不代表76915744目标内容。
+
+### 替换与打印质感
+- 新增 `tools/replace_shen2018_paper_qr.py`：输入区域10输出，输出区域14 `assets/cert/out_shenchangyu_2018_paper_region14.png`。
+- 二维码内容沿用电子版 `render_qr()` 及 `cert_from_regno.py` 的同一URL规则，读取76915744旧库 `fileBarcode=B1021TMZC00000076915744ZCZC0100016`，生成内容：`https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=76915744&&barCode=B1021TMZC00000076915744ZCZC0100016`。
+- 新二维码为49模块、模块间距6px、ECC等级M；在固定槽位叠打印质感（seed=20270214、blur=0.22、gamma=0.92、grain=0.08、noise=0.025），保留槽位外纸面与“局 长”标签；清理/改动框 `(209,3076)-(515,3382)`。
+- zxingcpp 解码验证：区域二维码内容与目标URL完全一致；整页同时正确解码PDF417 `B2151TMZC00000032261326ZCZC0100012` 与76915744二维码。输出尺寸2480×3507。
+- 刷新 `compare_qr_76915744.png`、`full_region14_preview.jpg`、`qr_76915744_provenance.json`，并更新配置注释、模板/管线说明、缺件清单与CHANGELOG。配置、处理脚本、裁片、对照图提交推送。
+
 ## 2027-01-02 — 日期字形提取增加最大连通域自动去水印残留
 
 ### 变更

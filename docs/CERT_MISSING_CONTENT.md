@@ -91,6 +91,13 @@
 | 区域6 | 标题中国际分类数字 | `3、4、5` | **0、1、2、6、7、8、9** |
 | 区域7 | 正文前缀“第XX类：”小号数字 | `3、4、5` | **0、1、2、6、7、8、9** |
 | 区域10 | 注册日期/有效期数字 | `0、1、2、3、4、6、7、8、9` | **5**（目标日期不使用） |
+| 区域14 | 左下二维码 | 按电子版规则生成，内容用76915744官方条码 | 无（原二维码裁片与固定槽位见 `qr_original_32261326.png` / `qr_area_metrics.json`） |
+
+### 5. 区域14：左下二维码
+
+- 先用 `tools/extract_shen2018_paper_qr_area.py` 从区域10输出提取原二维码裁片 `assets/cert/shenchangyu_2018_paper/qr_original_32261326.png`（294×294），并把位置/尺寸固化在 `qr_area_metrics.json`：bbox `(215,3082,509,3376)`、位置 `(215,3082)`、尺寸 `294×294`。
+- 替换脚本 `tools/replace_shen2018_paper_qr.py` 使用固定槽位；二维码内容沿用电子版 `cert_from_regno.py` 的 URL 规则和 76915744 旧库记录的 `fileBarcode`，添加打印质感后由 zxingcpp 解码验证。目标 QR 当前为49模块、模块间距6px，内容可解码为：`https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=76915744&&barCode=B1021TMZC00000076915744ZCZC0100016`。
+- 原二维码裁片只作尺寸/位置对齐参考，不代表目标内容。
 
 ## 二、补齐后的处理
 

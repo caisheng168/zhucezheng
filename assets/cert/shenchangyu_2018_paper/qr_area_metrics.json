@@ -1,0 +1,44 @@
+{
+  "region_id": 14,
+  "source_page": "assets/cert/out_shenchangyu_2018_paper_region10.png",
+  "page_size": [
+    2480,
+    3507
+  ],
+  "search_region": [
+    190,
+    3076,
+    540,
+    3390
+  ],
+  "ink_threshold": 100,
+  "original_bbox": [
+    215,
+    3082,
+    509,
+    3376
+  ],
+  "position": [
+    215,
+    3082
+  ],
+  "size": [
+    294,
+    294
+  ],
+  "module_pitch_hint": 6,
+  "crop_file": "assets/cert/shenchangyu_2018_paper/qr_original_32261326.png",
+  "crop_sha256": "9eb8f6ac574e0a330ad1ef878c8deebb4298b0ac81404a0e2232fc6991dc2407",
+  "fixed_slot": {
+    "position": [
+      215,
+      3082
+    ],
+    "size": [
+      294,
+      294
+    ],
+    "note": "后续二维码替换必须严格使用此位置和294×294尺寸；原二维码裁片仅作对齐参考。"
+  },
+  "note": "本步只提取原二维码区域并固化槽位，不修改任何票面像素；原二维码内容未识别。"
+}

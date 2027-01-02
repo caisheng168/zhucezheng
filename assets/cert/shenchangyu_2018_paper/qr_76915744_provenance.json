@@ -1,0 +1,57 @@
+{
+  "region_id": 14,
+  "reg_no": "76915744",
+  "file_barcode": "B1021TMZC00000076915744ZCZC0100016",
+  "qr_url": "https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=76915744&&barCode=B1021TMZC00000076915744ZCZC0100016",
+  "qr_slot": {
+    "bbox": [
+      215,
+      3082,
+      509,
+      3376
+    ],
+    "position": [
+      215,
+      3082
+    ],
+    "size": [
+      294,
+      294
+    ],
+    "ecc": "M"
+  },
+  "modules": 49,
+  "module_pitch": 6.0,
+  "modules_ecl_level": 0,
+  "qr_print_texture": {
+    "seed": 20270214,
+    "blur": 0.22,
+    "gamma": 0.92,
+    "opacity": 0.98,
+    "halo": 0.02,
+    "edge": 0.035,
+    "grain_strength": 0.08,
+    "noise_strength": 0.025,
+    "lowfreq_strength": 0.025
+  },
+  "ink_color": [
+    22,
+    23,
+    21
+  ],
+  "clean_region": [
+    209,
+    3076,
+    515,
+    3382
+  ],
+  "diff_bbox": [
+    209,
+    3076,
+    515,
+    3382
+  ],
+  "decoded": "https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=76915744&&barCode=B1021TMZC00000076915744ZCZC0100016",
+  "source_metrics": "assets/cert/shenchangyu_2018_paper/qr_area_metrics.json",
+  "note": "固定槽位取自原二维码区域；内容和URL方法沿用电子版。"
+}

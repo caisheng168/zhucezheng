@@ -28,7 +28,7 @@
     },
     {
       "id": "shen_changyu_2018_paper_backup_region1_32261326",
-      "name": "申长雨2018版纸质版备用通道（样张：区域1+3+5+6+7+8+9+10）",
+      "name": "申长雨2018版纸质版备用通道（样张：区域1+3+5+6+7+8+9+10+14）",
       "doc_type": "registration",
       "version_ids": ["V5.1"],
       "config": "cert/shenchangyu_2018_paper.json",
@@ -43,7 +43,7 @@
         "print_date": "2019-06-07",
         "base": "assets/cert/shenchangyu_2018_paper/template.jpg",
         "reference": "E:\\BaiduSyncdisk\\新建文件夹\\商标注册证签发局长\\申长雨商标注册证\\高清整页\\05_2018版_第32261326号_抱汁汁_局长_注册日期2019-06-07_43类_带二维码.png",
-        "output": "assets/cert/out_shenchangyu_2018_paper_region10.png"
+        "output": "assets/cert/out_shenchangyu_2018_paper_region14.png"
       },
       "steps": [
         {
@@ -93,10 +93,16 @@
           "kind": "dedicated_script",
           "script": "tools/replace_shen2018_paper_dates.py",
           "note": "区域10注册日期与有效期数字：输入区域9输出，读取76915744记录regDate/endDate，渲染2024年09月07日、2034年09月06日；只替换两个日期中的数字，保留注册日期/有效期至标签及年月日分隔字；数字使用glyphs_date中从票面日期行提取的西文衬线位图（05提供0/1/2/6/7/9，09高清晰参考票提供清晰的4/3，01提供8），统一36px高、按原票槽位居中并叠加打印质感；当前缺数字5，目标日期不涉及5，缺字直接报错。"
+        },
+        {
+          "id": "replace_region14_qr",
+          "kind": "dedicated_script",
+          "script": "tools/replace_shen2018_paper_qr.py",
+          "note": "区域14左下二维码：先由 tools/extract_shen2018_paper_qr_area.py 提取原二维码并固化槽位 bbox=(215,3082,509,3376)、pos=(215,3082)、294×294（49模块、每模块6px）；再读取76915744旧库fileBarcode，按电子版同一方法生成 https://pub.sbj.cnipa.gov.cn/toas-pub-prod/portalui-pub-prod/registerNoticeMobile?regNum=76915744&&barCode=B1021TMZC00000076915744ZCZC0100016，在原槽位叠加打印质感，zxingcpp解码验证；原二维码裁片和测量记录保留在 qr_original_32261326.png、qr_area_metrics.json。"
         }
       ],
       "gaps": [
-        "当前为区域1+3+5+6+7+8+9+10样张，剩余区域14二维码尚未处理；generation_scope=partial，不可被默认电子版入口调用",
+        "当前为区域1+3+5+6+7+8+9+10+14完整样张（区域14二维码固定槽位、内容76915744、已解码验证）；generation_scope=partial，不可被默认电子版入口调用",
         "尚未封装为参数化一键入口，文件坐标/字形参数为32261326样张固化",
         "区域6标题数字与区域7正文前缀小号数字是两套独立字形，当前均仅3/4/5，缺0/1/2/6/7/8/9，需补2018纸质参考票；区域10日期数字当前缺5（目标日期不需要）；补件表见 docs/CERT_MISSING_CONTENT.md（优先补10/17/26/28/29类可一次覆盖标题/前缀缺字）"
       ]
